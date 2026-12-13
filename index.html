@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Dates</title>
+<meta name="description" content="App de celular para um casal guardar e escolher ideias de dates. Tem lista com categorias coloridas, sorteio, notas de cada um, fotos, mapa dos bairros visitados, match de ideias arrastando cartas e eventos do momento. Visual rosé, parecido com um app de lista de desejos ou diário de casal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF4F2,#1C1317);--card:light-dark(#FFFFFF,#2A1D23);--soft:light-dark(#F6E9EC,#3A2830);--ink:light-dark(#2E1F25,#F5E9EC);--mut:light-dark(#6E555E,#C4ACB4);--line:light-dark(#EADBDF,#4A3640);--ac:light-dark(#A8475E,#E9849B);--acink:light-dark(#FFFFFF,#2A0F18);--ok:light-dark(#3F6B52,#8FCBA6);--oksoft:light-dark(#E7F0EA,#22352A);--dark:light-dark(#2E1F25,#F5E9EC);--river:light-dark(#C9DCE3,#2F4650);--rivtx:light-dark(#5E7E8A,#7E9BA6);--park:light-dark(#DCE8DE,#26382B);--mapbg:light-dark(#F3E9E6,#2A1D23);--darkink:light-dark(#FFFFFF,#1C1317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--ac)}button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:16px}.hd h1{font-size:28px}.hd p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.back{width:44px;height:44px;flex:none;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink);text-decoration:none}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.b{font-weight:600}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;min-height:38px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--dark);color:var(--darkink);border-color:var(--dark)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.scroll>*{flex:none}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--ac);color:var(--acink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:15px}
+.btn.dark{background:var(--dark);color:var(--darkink)}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.full{width:100%}
+.in{width:100%;border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 14px;background:var(--card);font-size:16px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.big{font-family:Fraunces,serif;font-weight:600;font-size:28px;line-height:1}
+.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--oksoft);color:var(--ok)}.p-ac{background:var(--soft);color:var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ic{display:grid;place-items:center;flex:none;border-radius:12px;color:#fff}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.it .t{font-weight:600;font-size:15px;line-height:1.3}
+.sec{font-family:Fraunces,serif;font-size:20px;font-weight:500;margin:22px 0 10px}
+.empty{padding:24px;text-align:center;color:var(--mut);font-size:14px}
+</style>
+<main id="app"><p class="empty">Carregando os dates de vocês…</p></main>
+
+<style>
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(536px,calc(100% - 24px));background:var(--dark);border-radius:22px;padding:7px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;z-index:5;box-shadow:0 8px 24px rgba(46,31,37,.25)}
+#nav a{min-height:52px;border-radius:16px;color:light-dark(#D9C6CC,#5A4650);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;text-decoration:none}
+#nav a.on{background:light-dark(#4A3640,#E6D3D9);color:var(--darkink);font-weight:600}
+#sheet{position:fixed;inset:0;background:rgba(20,10,14,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#sheet.on{display:flex}#sheet>div{background:var(--bg);width:min(560px,100%);border-radius:24px 24px 0 0;padding:20px 16px max(24px,env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--dark);color:var(--darkink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<nav id="nav" aria-label="Navegação"></nav>
+<div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5',plus:'M12 5v14M5 12h14',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',pin:'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',dice:'M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',x:'M6 6l12 12M18 6L6 18',star:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z',car:'M4 16l2-6h12l2 6zM4 16v3h3v-3M17 16v3h3v-3',train:'M6 3h12v12H6zM6 10h12M9 19l-2 2M15 19l2 2M9 15v4M15 15v4',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2',moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',gift:'M3 9h18v12H3zM12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9z',trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',photo:'M3 5h18v14H3zM8 10a1.6 1.6 0 1 0 0-.01M21 16l-5-5-8 8',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4L7 17M17 17l1.4 1.4M5.6 5.6L7 7',spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const ico=(k,s=20,sw=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]||k}"/></svg>`;
+
+const CATS={
+gas:{n:'Gastronomia',c:'#D9480F',i:'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10',s:['Pizzaria','Hamburgueria & lanches','Doces','Cafeteria','Árabe','Brasileira','Italiana & massas','Japonesa','Internacional','Brunch & café da manhã','Rolê gastronômico','Alta gastronomia','Aula de cozinha','Temático']},
+bar:{n:'Drinks & Barzinhos',c:'#7048E8',i:'M4 4h16l-8 9zM12 13v7M8 20h8',s:['Bar de drinks','Vinho','Cerveja','Boteco','Rooftop','Música ao vivo','Karaokê','Aula de drinks']},
+nat:{n:'Natureza',c:'#2B8A3E',i:'M12 21V10M12 10C8 10 5 7 5 3c4 0 7 3 7 7zM12 14c4 0 7-3 7-7-4 0-7 3-7 7z',s:['Parque','Trilha & cachoeira','Piquenique','Mirante & pôr do sol','Bike','Animais']},
+cul:{n:'Cultura',c:'#1971C2',i:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',s:['Teatro','Cinema','Dança','Show','Museu','Exposição','Passeio histórico','Feira & passeio']},
+art:{n:'Arte & Criatividade',c:'#D6336C',i:'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M10 7h.01M15 7.5h.01',s:['Pintura & desenho','Cerâmica','Fotografia','Artesanato','Workshop']},
+casa:{n:'Date em Casa',c:'#A87400',i:'M3 11l9-7 9 7v10H3zM12 18s-3-1.8-3-4a1.5 1.5 0 0 1 3-.8 1.5 1.5 0 0 1 3 .8c0 2.2-3 4-3 4z',s:['Cozinhar','Filme & série','Jogos','Spa & cuidado','Romântico']},
+jog:{n:'Jogos & Diversão',c:'#0C8599',i:'M6 9h12a4 4 0 0 1 0 8c-1.5 0-2.5-1-3-2H9c-.5 1-1.5 2-3 2a4 4 0 0 1 0-8zM8 11v4M6 13h4M16 12h.01M18 14h.01',s:['Boliche & sinuca','Arcade','Escape room','Tabuleiro','Videogame','Minigolfe','Desafios de casal']},
+av:{n:'Aventura & Adrenalina',c:'#C92A2A',i:'M13 2L4 14h7l-1 8 9-12h-7z',s:['Kart & velocidade','Altura','Água','Parque de diversões','Esporte','Ao ar livre']},
+via:{n:'Viagens',c:'#6F4E37',i:'M4 8h16v12H4zM9 8V5h6v3M4 13h16',s:['Bate-volta','Fim de semana','Praia','Campo & vinícola','Camping','Hotel & spa','Viagem surpresa']}};
+const CK=Object.keys(CATS);
+const cat=k=>CATS[k]||{n:'Outros',c:'#6E555E',i:P.star,s:[]};
+const dot=(k,s=40)=>{const c=cat(k);return `<span class="ic" style="width:${s}px;height:${s}px;background:${c.c}" title="${esc(c.n)}">${ico(c.i,Math.round(s*.5),2)}</span>`};
+const badge=k=>{const c=cat(k);return `<span class="pill" style="display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,${c.c} 14%,transparent);color:var(--ink);padding:3px 10px 3px 3px"><span class="ic" style="width:20px;height:20px;border-radius:50%;background:${c.c}">${ico(c.i,12,2.2)}</span>${esc(c.n)}</span>`};
+const PER={d:'De dia',n:'À noite',q:'Dia ou noite'};
+const brl=v=>v==null||v===''?'—':'R$ '+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2,minimumFractionDigits:Number(v)%1?2:0});
+const nf=v=>v==null?'—':String(Math.round(v*100)/100).replace('.',',');
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'date';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const pdate=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fdate=s=>{const d=pdate(s);return d?d.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}):''};
+
+const BAI={'santana':[-23.5026,-46.6253],'tucuruvi':[-23.48,-46.6037],'parada inglesa':[-23.487,-46.609],'jardim sao paulo':[-23.493,-46.617],'vila guilherme':[-23.511,-46.605],'casa verde':[-23.51,-46.657],'freguesia do o':[-23.499,-46.698],'lapa':[-23.527,-46.704],'vila leopoldina':[-23.531,-46.732],'barra funda':[-23.526,-46.665],'agua branca':[-23.523,-46.687],'perdizes':[-23.537,-46.678],'pompeia':[-23.531,-46.686],'pacaembu':[-23.547,-46.665],'higienopolis':[-23.544,-46.655],'bom retiro':[-23.527,-46.639],'centro':[-23.5475,-46.636],'se':[-23.5503,-46.634],'republica':[-23.544,-46.642],'consolacao':[-23.553,-46.66],'bela vista':[-23.558,-46.645],'avenida paulista':[-23.5614,-46.6559],'paulista':[-23.5614,-46.6559],'liberdade':[-23.558,-46.634],'cambuci':[-23.566,-46.622],'aclimacao':[-23.572,-46.63],'bras':[-23.544,-46.615],'mooca':[-23.559,-46.599],'tatuape':[-23.54,-46.576],'penha':[-23.526,-46.544],'vila prudente':[-23.583,-46.582],'ipiranga':[-23.587,-46.61],'vila mariana':[-23.5893,-46.6346],'paraiso':[-23.576,-46.641],'jardins':[-23.566,-46.666],'jardim paulista':[-23.571,-46.661],'cerqueira cesar':[-23.561,-46.668],'vila madalena':[-23.553,-46.691],'pinheiros':[-23.567,-46.692],'butanta':[-23.571,-46.708],'itaim bibi':[-23.585,-46.678],'itaim':[-23.585,-46.678],'vila olimpia':[-23.596,-46.686],'moema':[-23.601,-46.663],'ibirapuera':[-23.587,-46.657],'saude':[-23.618,-46.64],'campo belo':[-23.623,-46.668],'brooklin':[-23.615,-46.695],'morumbi':[-23.599,-46.721],'cidade jardim':[-23.588,-46.696],'jabaquara':[-23.646,-46.641],'santo amaro':[-23.654,-46.711],'interlagos':[-23.701,-46.697],'socorro':[-23.676,-46.703],'guarulhos':[-23.454,-46.533],'osasco':[-23.532,-46.792],'barueri':[-23.511,-46.876],'santo andre':[-23.663,-46.538],'sao bernardo':[-23.694,-46.565],'sao bernardo do campo':[-23.694,-46.565],'sao caetano':[-23.623,-46.551],'sao caetano do sul':[-23.623,-46.551]};
+const BNAME=Object.keys(BAI);
+const geo=b=>BAI[norm(b)]||null;
+const ORIG={aut:{n:'Est. Autódromo',q:'Estação Autódromo CPTM, São Paulo',ll:[-23.7029,-46.6938]},par:{n:'Est. Parada Inglesa',q:'Estação Parada Inglesa Metrô, São Paulo',ll:[-23.4873,-46.6093]}};
+const km=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const r5=m=>Math.max(5,Math.round(m/5)*5);
+const est=(o,ll)=>{const k=km(ORIG[o].ll,ll)*1.35;return {km:Math.round(k),car:r5(k/27*60+5),pt:r5(k/24*60+12)}};
+
+/* ---------- estado ---------- */
+let db=null,assets=null,canWrite=true;
+const D=new Map(),M=new Map();let CFG={nomeA:'Pessoa 1',nomeB:'Pessoa 2',lembreteDias:21,metaMensal:null},EV=[],SUR={};
+let loaded=false,offline=false;
+let ME=null;try{ME=localStorage.getItem('cdc-quem')}catch(e){}
+const nomeDe=q=>q==='a'?CFG.nomeA:CFG.nomeB;
+const UI={ex:{q:'',st:'todos',cat:'',sub:'',per:'',max:'',lim:60},sort:{cat:'',per:'',max:'',semRep:false,res:null},map:{f:'todos',cat:'',sel:null},mo:{cid:[],cat:''},retro:new Date().getFullYear()};
+try{Object.assign(UI.ex,JSON.parse(localStorage.getItem('cdc-ex')||'{}'),{lim:60})}catch(e){}
+
+const all=()=>[...D.values()];
+const feitos=()=>all().filter(d=>d.status==='feito');
+const nota=d=>{const v=[d.notaA,d.notaB].filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:(typeof d.nota==='number'?d.nota:null)};
+const custo=d=>d.status==='feito'&&d.custoReal!=null?d.custoReal:d.custoEst;
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+/* ---------- escrita ---------- */
+const Q=new Map();
+function w(path,fn){const p=(Q.get(path)||Promise.resolve()).then(fn).catch(e=>{console.error(e);toast(e&&e.code==='invalid_argument'?'Não deu pra salvar. Confira a internet.':'Não deu pra salvar agora. Tente de novo.')});Q.set(path,p);return p}
+function upd(id,patch){const cur=D.get(id);if(!cur)return;D.set(id,{...cur,...patch,id});if(!db){toast('Sem conexão com o banco');return}return w('dates/'+id,()=>db.doc('dates/'+id).update(patch))}
+function criar(data){let id=slug(data.nome),i=2;while(D.has(id))id=slug(data.nome)+'-'+i++;D.set(id,{...data,id});if(db)w('dates/'+id,()=>db.doc('dates/'+id).set(data));return id}
+function apagar(id){D.delete(id);if(db)w('dates/'+id,()=>db.doc('dates/'+id).delete())}
+function setCfg(patch){CFG={...CFG,...patch};if(db)w('config/casal',async()=>{const s=await db.doc('config/casal').get();return s.exists?db.doc('config/casal').update(patch):db.doc('config/casal').set(CFG)})}
+function voto(id,v){const cur={...(M.get(id)||{})};cur[ME]=v;M.set(id,cur);if(db)w('match/'+id,async()=>{const r=db.doc('match/'+id);const s=await r.get();return s.exists?r.update({[ME]:v}):r.set({[ME]:v})})}
+function setSur(patch,rep){SUR=rep?{...patch}:{...SUR,...patch};if(db)w('config/surpresa',async()=>{const r=db.doc('config/surpresa');const s=rep?null:await r.get();return s&&s.exists?r.update(patch):r.set(SUR)})}
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on')}
+const hd=(t,sub,back)=>`<div class="hd">${back?`<a class="back" href="#${back}" aria-label="Voltar">${ico('back')}</a>`:''}<div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div></div>`;
+const item=(d,right='')=>`<a class="it" href="#date-${esc(d.id)}">${dot(d.cat)}<div style="flex:1"><div class="t">${esc(d.nome)}</div><div class="xs mut">${esc(d.sub||cat(d.cat).n)}${d.bairro?' · '+esc(d.bairro):''} · ${brl(custo(d))}</div></div>${right||(d.status==='feito'?`<span class="pill p-ok">${nota(d)!=null?nf(nota(d)):'Feito'}</span>`:(d.fav?`<span style="color:var(--ac)">${ico('heart',18)}</span>`:''))}</a>`;
+
+function nav(h){const tabs=[['inicio','home','Início'],['explorar','search','Explorar'],['novo','plus','Adicionar'],['mapa','map','Mapa'],['nos','heart','Nós']];const grp={inicio:'inicio',momento:'inicio',explorar:'explorar',categorias:'explorar',novo:'novo',mapa:'mapa'};const cur=h.startsWith('date-')?'explorar':(grp[h]||'nos');$('#nav').innerHTML=tabs.map(([k,i,l])=>`<a href="#${k}" class="${cur===k?'on':''}">${ico(i)}${l}</a>`).join('')}
+
+/* ---------- views ---------- */
+const V={};
+V.inicio=()=>{const f=feitos(),ns=f.map(nota).filter(x=>x!=null),last=f.filter(d=>d.data).sort((a,b)=>b.data.localeCompare(a.data))[0];
+ const dias=last?Math.floor((pdate(today())-pdate(last.data))/864e5):null;const s=UI.sort;const r=s.res&&D.get(s.res);
+ const ult=last||f[0];
+ return `<div class="hd"><div><p style="margin:0">${ME?'Oi, '+esc(nomeDe(ME)):'Oi, vocês dois'}</p><h1 style="font-size:32px">Central de Dates</h1></div></div>
+ ${dias!=null&&CFG.lembreteDias&&dias>=CFG.lembreteDias?`<div class="card" style="background:var(--soft);margin-bottom:12px"><b>Faz ${dias} dias sem date.</b> <span class="sm">Bora sortear um?</span></div>`:''}
+ <div class="grid3"><div class="card"><div class="big">${D.size}</div><div class="xs mut">ideias na lista</div></div><div class="card"><div class="big" style="color:var(--ok)">${f.length}</div><div class="xs mut">já fomos</div></div><div class="card"><div class="big" style="color:var(--ac)">${ns.length?nf(Math.round(avg(ns)*10)/10):'—'}</div><div class="xs mut">nota média</div></div></div>
+ <div class="card" style="background:var(--ac);color:var(--acink);margin-top:12px;border-radius:24px;padding:20px">
+  <div class="row" style="margin-bottom:6px">${ico('dice',22)}<h2 style="font-size:22px;font-weight:500">Sem ideia pra hoje?</h2></div>
+  <p class="sm" style="margin:0 0 12px;opacity:.9">O sorteio só pega o que vocês ainda não fizeram e dá prioridade aos matches.</p>
+  <div class="stack" style="gap:8px">
+   <div class="scroll">${['','d','n'].map(p=>`<button class="chip ${s.per===p?'on':''}" data-act="sper" data-v="${p}">${p?ico(p==='d'?'sun':'moon',15)+PER[p]:'Dia ou noite'}</button>`).join('')}${[['',"Qualquer valor"],['50','Até R$ 50'],['100','Até R$ 100'],['200','Até R$ 200'],['400','Até R$ 400']].map(([v,l])=>`<button class="chip ${s.max===v?'on':''}" data-act="smax" data-v="${v}">${l}</button>`).join('')}</div>
+   <div class="scroll"><button class="chip ${!s.cat?'on':''}" data-act="scat" data-v="">Todas</button>${CK.map(k=>`<button class="chip ${s.cat===k?'on':''}" data-act="scat" data-v="${k}"><span class="ic" style="width:18px;height:18px;border-radius:50%;background:${CATS[k].c}">${ico(CATS[k].i,11,2.2)}</span>${CATS[k].n}</button>`).join('')}</div>
+   <button class="chip ${s.semRep?'on':''}" data-act="srep" style="align-self:flex-start">Sem repetir categoria recente</button>
+  </div>
+  ${r?`<a href="#date-${esc(r.id)}" class="card" style="display:flex;gap:12px;align-items:center;margin-top:14px;text-decoration:none;color:var(--ink)">${dot(r.cat,44)}<div style="flex:1"><div class="xs mut">${esc(r.sub||cat(r.cat).n)} · ${PER[r.periodo]||''} · ${brl(r.custoEst)}${M.get(r.id)?.a&&M.get(r.id)?.b?' · deu match':''}</div><div style="font-family:Fraunces,serif;font-size:20px">${esc(r.nome)}</div></div>${ico('next')}</a>`:(s.res===0?`<p class="card sm" style="margin-top:14px;color:var(--ink)">Nenhuma ideia com esses filtros. Tirem algum.</p>`:'')}
+  <button class="btn dark full" style="margin-top:14px" data-act="sortear">${r?'Sortear de novo':'Sortear um date'}</button>
+ </div>
+ <a href="#momento" class="card" style="display:flex;gap:14px;align-items:center;margin-top:12px;background:var(--dark);color:var(--darkink);text-decoration:none;border-radius:22px"><div style="flex:1"><div class="xs b" style="color:light-dark(#E9AFBD,#A8475E)">Dates do momento</div><div style="font-family:Fraunces,serif;font-size:19px;line-height:1.25">${EV.length?EV.length+' eventos em SP e região nos próximos 30 dias':'Eventos em SP e região'}</div></div>${ico('next')}</a>
+ ${ult?`<div class="sec">Último date</div>${item(ult)}`:''}
+ <div class="sec">Categorias</div>
+ <div class="grid2">${CK.map(k=>{const a=all().filter(d=>d.cat===k);return `<a class="it" href="#explorar" data-act="gocat" data-v="${k}" style="padding:12px">${dot(k,36)}<div><div class="t" style="font-size:14px">${CATS[k].n}</div><div class="xs mut">${a.filter(d=>d.status==='feito').length} de ${a.length} feitos</div></div></a>`}).join('')}</div>`};
+
+function sortear(){const s=UI.sort;const recent=new Set(feitos().filter(d=>d.data&&(pdate(today())-pdate(d.data))<30*864e5).map(d=>d.cat));
+ let c=all().filter(d=>d.status!=='feito'&&(!s.cat||d.cat===s.cat)&&(!s.per||d.periodo===s.per||d.periodo==='q')&&(!s.max||(d.custoEst??0)<=+s.max)&&(!s.semRep||!recent.has(d.cat)));
+ if(!c.length){s.res=0;return}
+ const mt=c.filter(d=>M.get(d.id)?.a&&M.get(d.id)?.b);if(mt.length&&Math.random()<.6)c=mt;
+ let p;do{p=c[Math.floor(Math.random()*c.length)]}while(c.length>1&&p.id===s.res);s.res=p.id}
+
+V.explorar=()=>{const e=UI.ex;return `${hd('Explorar','')}
+ <label class="in row" style="gap:10px;color:var(--mut)">${ico('search',18)}<input id="q" type="search" placeholder="Buscar date, bairro ou subcategoria" value="${esc(e.q)}" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;color:var(--ink)" aria-label="Buscar"></label>
+ <div class="scroll" style="margin-top:12px">${[['todos','Todos'],['quero','Quero ir'],['feito','Já fomos'],['fav','Favoritos']].map(([k,l])=>`<button class="chip ${e.st===k?'on':''}" data-act="xst" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="scroll" style="margin-top:8px"><button class="chip ${!e.cat?'on':''}" data-act="xcat" data-v="">Todas</button>${CK.map(k=>`<button class="chip ${e.cat===k?'on':''}" data-act="xcat" data-v="${k}"><span class="ic" style="width:18px;height:18px;border-radius:50%;background:${CATS[k].c}">${ico(CATS[k].i,11,2.2)}</span>${CATS[k].n}</button>`).join('')}</div>
+ ${e.cat?`<div class="scroll" style="margin-top:8px"><button class="chip ${!e.sub?'on':''}" data-act="xsub" data-v="">Todas de ${CATS[e.cat].n}</button>${CATS[e.cat].s.map(x=>`<button class="chip ${e.sub===x?'on':''}" data-act="xsub" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+ <div class="scroll" style="margin-top:8px">${['','d','n'].map(p=>`<button class="chip ${e.per===p?'on':''}" data-act="xper" data-v="${p}">${p?ico(p==='d'?'sun':'moon',15)+PER[p]:'Dia e noite'}</button>`).join('')}<select class="chip" data-ch="xmax" aria-label="Orçamento por casal">${[['','Qualquer valor'],['0','Grátis'],['50','Até R$ 50'],['100','Até R$ 100'],['200','Até R$ 200'],['400','Até R$ 400']].map(([v,l])=>`<option value="${v}" ${e.max===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <a href="#categorias" class="xs" style="display:inline-block;margin-top:10px">Ver todas as categorias e subcategorias</a>
+ <div id="lista" class="stack" style="margin-top:12px;gap:10px"></div>`};
+function lista(){const e=UI.ex,q=norm(e.q);const r=all().filter(d=>(e.st==='todos'||(e.st==='fav'?d.fav:(e.st==='feito'?d.status==='feito':d.status!=='feito')))&&(!e.cat||d.cat===e.cat)&&(!e.sub||d.sub===e.sub)&&(!e.per||d.periodo===e.per||d.periodo==='q')&&(e.max===''||(d.custoEst??0)<=+e.max)&&(!q||norm(d.nome+' '+d.bairro+' '+d.sub+' '+cat(d.cat).n).includes(q)))
+ .sort((a,b)=>(b.status==='feito')-(a.status==='feito')||(b.criadoEm||'').localeCompare(a.criadoEm||'')||a.nome.localeCompare(b.nome));
+ const el=$('#lista');if(!el)return;el.innerHTML=`<p class="xs mut" style="margin:0">${r.length} ${r.length===1?'date':'dates'} · valores estimados por casal</p>`+(r.length?r.slice(0,e.lim).map(d=>item(d)).join(''):`<p class="empty">Nada com esses filtros.</p>`)+(r.length>e.lim?`<button class="btn ghost" data-act="mais">Mostrar mais (${r.length-e.lim})</button>`:'')}
+
+V.categorias=()=>`${hd('Categorias','9 categorias, com subcategorias','explorar')}<div class="stack">${CK.map(k=>{const c=CATS[k],a=all().filter(d=>d.cat===k);return `<div class="card"><div class="row" style="gap:12px;margin-bottom:10px">${dot(k,40)}<div style="flex:1"><h2 style="font-size:19px">${c.n}</h2><div class="xs mut">${a.length} ideias · ${a.filter(d=>d.status==='feito').length} feitas</div></div></div><div class="row wrap" style="gap:6px">${c.s.map(s=>`<button class="chip" data-act="gosub" data-c="${k}" data-v="${esc(s)}" style="background:color-mix(in srgb,${c.c} 10%,var(--card))">${esc(s)} <span class="mut">${a.filter(d=>d.sub===s).length}</span></button>`).join('')}</div></div>`}).join('')}</div>`;
+
+V.date=id=>{const d=D.get(id);if(!d)return `${hd('Date não encontrado','','explorar')}<p class="empty">Esse date foi apagado ou ainda está carregando.</p>`;
+ const c=cat(d.cat),n=nota(d),ll=geo(d.bairro),q=encodeURIComponent([d.nome,d.bairro,d.cidade||'São Paulo'].filter(Boolean).join(', '));
+ const sl=(k,v)=>`<label class="f" style="font-weight:500">${esc(nomeDe(k))}: <b>${v!=null?nf(v):'sem nota'}</b><input type="range" min="0" max="10" step="0.25" value="${v??8}" data-ch="nota" data-k="${k}" style="accent-color:var(--ac);width:100%"></label>`;
+ return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><a class="back" href="#explorar" aria-label="Voltar">${ico('back')}</a><div class="row"><button class="back" data-act="edit" aria-label="Editar">${ico('M4 20h4L19 9l-4-4L4 16zM14 6l4 4')}</button><button class="back" data-act="fav" aria-label="Favorito" style="color:var(--ac)"><svg width="20" height="20" viewBox="0 0 24 24" fill="${d.fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${P.heart}"/></svg></button></div></div>
+ ${badge(d.cat)}<h1 style="font-size:32px;margin:10px 0 4px">${esc(d.nome)}</h1><p class="sm mut" style="margin:0 0 14px">${esc(d.sub||'')}${d.origem==='evento'&&d.quando?' · '+esc(d.quando):''}</p>
+ <div class="grid3"><div class="card" style="padding:12px"><div class="xs mut">Bairro</div><div class="b sm">${esc(d.bairro||'—')}</div></div><div class="card" style="padding:12px"><div class="xs mut">${d.status==='feito'&&d.custoReal!=null?'Gasto real':'Estimativa'}</div><div class="b sm">${brl(custo(d))}</div><div class="xs mut">por casal</div></div><div class="card" style="padding:12px"><div class="xs mut">Quando</div><div class="b sm">${PER[d.periodo]||'—'}</div></div></div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">Vocês já foram?</span><div class="grid2"><button class="btn ${d.status!=='feito'?'':'ghost'}" data-act="st" data-v="quero">Ainda não</button><button class="btn ${d.status==='feito'?'':'ghost'}" data-act="st" data-v="feito" style="${d.status==='feito'?'background:var(--ok)':''}">Já fomos</button></div></div>
+ ${d.status==='feito'?`<div class="card stack" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="b sm">Nota do casal</span><span class="big" style="color:var(--ac);font-size:36px">${n!=null?nf(Math.round(n*100)/100):'—'}</span></div>${sl('a',d.notaA??(d.notaB==null?d.nota:null))}${sl('b',d.notaB)}<div class="row xs mut" style="justify-content:space-between"><span>0 · não repetiria</span><span>10 · perfeito</span></div>
+  <div class="grid2"><label class="f">Quando foi<input class="in" type="date" value="${esc(d.data||'')}" data-ch="fld" data-k="data"></label><label class="f">Gasto real (casal)<input class="in" inputmode="decimal" value="${d.custoReal??''}" placeholder="R$" data-ch="num" data-k="custoReal"></label></div>
+  <label class="f">Como foi?<textarea class="in" rows="3" placeholder="O que pediram, o que foi marcante, voltariam?" data-ch="fld" data-k="obs">${esc(d.obs||'')}</textarea></label></div>`:''}
+ <div class="card stack" style="margin-top:12px"><div><div class="b sm">Fotos</div><div class="xs mut">Ficam guardadas neste lugar e aparecem na linha do tempo</div></div>
+  <div class="grid3">${(d.fotos||[]).map(f=>`<div style="position:relative"><img src="${fotoUrl(f)}" alt="Foto do date" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block"><button data-act="rmfoto" data-v="${esc(f)}" aria-label="Remover foto" style="position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer">${ico('x',14,2)}</button></div>`).join('')}
+  ${assets?`<label style="aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ac);font-size:12px;font-weight:600;cursor:pointer;text-align:center">${ico('cam',22)}Adicionar<input type="file" accept="image/*" multiple data-ch="foto" style="display:none"></label>`:`<p class="xs mut" style="grid-column:1/-1;margin:0">Fotos indisponíveis sem conexão.</p>`}</div></div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">Como chegar</span>
+  ${ll?`<div class="grid2">${['aut','par'].map(o=>{const e=est(o,ll);return `<div style="background:var(--soft);border-radius:14px;padding:12px"><div class="xs b">${ORIG[o].n}</div><div class="row sm" style="margin-top:6px">${ico('car',16)} ~${e.car} min</div><div class="row sm">${ico('train',16)} ~${e.pt} min</div><div class="xs mut">${e.km} km de rua</div></div>`}).join('')}</div><p class="xs mut" style="margin:0">Estimativa pela distância até o bairro. O tempo real, com trânsito, abre no Google Maps:</p>`:`<p class="xs mut" style="margin:0">Coloque o bairro (Editar) para ver a estimativa aqui. O tempo real abre no Google Maps:</p>`}
+  <div class="grid2">${['aut','par'].flatMap(o=>[['driving','car','de carro'],['transit','train','de metrô']].map(([m,i,l])=>`<a class="btn ghost" style="font-size:13px;min-height:44px;padding:0 8px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ORIG[o].q)}&destination=${q}&travelmode=${m}">${ico(i,16)}${o==='aut'?'Autódromo':'P. Inglesa'} ${l}</a>`)).join('')}</div>
+  <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${q}">${ico('star',16)}Nota e comentários no Google</a>
+  ${d.link&&/^https:\/\//.test(d.link)?`<a class="btn ghost" href="${esc(d.link)}">${ico('ext',16)}Abrir link salvo</a>`:''}
+ </div>
+ <button class="btn ghost full" data-act="del" style="margin-top:20px;color:var(--ac)">${ico('trash',18)}Apagar este date</button>`};
+
+const form=(d={})=>{const c=d.cat||'gas';return `<div class="stack">
+ <label class="f">Nome do date<input class="in" id="fNome" value="${esc(d.nome||'')}" placeholder="Ex.: Speakeasy escondido no Centro" required></label>
+ <div class="b sm">Categoria</div><div class="grid3" id="fCats">${CK.map(k=>`<button type="button" class="chip ${c===k?'on':''}" data-act="fcat" data-v="${k}" style="flex-direction:column;border-radius:14px;min-height:72px;white-space:normal;text-align:center;font-size:12px;line-height:1.2">${dot(k,28)}${CATS[k].n}</button>`).join('')}</div>
+ <label class="f">Subcategoria<select class="in" id="fSub">${CATS[c].s.map(s=>`<option ${d.sub===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+ <div class="b sm">Melhor de dia ou à noite?</div><div class="grid3">${['d','n','q'].map(p=>`<button type="button" class="chip ${(d.periodo||'q')===p?'on':''}" data-act="fper" data-v="${p}">${PER[p]}</button>`).join('')}</div>
+ <div class="grid2"><label class="f">Bairro ou cidade<input class="in" id="fBairro" list="bairros" value="${esc(d.bairro||'')}" placeholder="Ex.: Pinheiros"></label><label class="f">Custo estimado (casal)<input class="in" id="fCusto" inputmode="decimal" value="${d.custoEst??''}" placeholder="R$"></label></div>
+ <datalist id="bairros">${BNAME.map(b=>`<option value="${b.replace(/\b\w/g,m=>m.toUpperCase())}">`).join('')}</datalist>
+ <label class="f">Link (Instagram, site, Google Maps)<input class="in" id="fLink" inputmode="url" value="${esc(d.link||'')}" placeholder="https://"></label>
+</div>`};
+let FORM={cat:'gas',per:'q'};
+V.novo=()=>{FORM={cat:'gas',per:'q'};return `${hd('Novo date','Só o nome é obrigatório. O resto dá pra completar depois.')}${form()}<div class="grid2" style="margin-top:16px"><button class="btn ghost" data-act="salvar" data-v="quero">Quero ir</button><button class="btn" data-act="salvar" data-v="feito">Já fomos</button></div>`};
+
+function formData(){const nome=$('#fNome').value.trim();if(!nome){toast('Dê um nome pro date');$('#fNome').focus();return null}const cu=$('#fCusto').value.replace(/[^\d,.]/g,'').replace(',','.');const link=$('#fLink').value.trim();
+ return {nome,cat:FORM.cat,sub:$('#fSub').value,periodo:FORM.per,bairro:$('#fBairro').value.trim(),custoEst:cu?+cu:null,link:/^https:\/\//.test(link)?link:''}}
+
+/* mapa */
+const X0=-46.79,X1=-46.53,Y0=-23.465,Y1=-23.72,W=400,H=Math.round(W*(Y0-Y1)/(X1-X0)*1.09);
+const px=ll=>[(ll[1]-X0)/(X1-X0)*W,(Y0-ll[0])/(Y0-Y1)*H];
+const path=pts=>pts.map((p,i)=>(i?'L':'M')+px(p).map(v=>v.toFixed(1)).join(' ')).join('');
+V.mapa=()=>{const m=UI.map;const g=new Map();
+ for(const d of all()){if(!d.bairro)continue;if(m.cat&&d.cat!==m.cat)continue;const ll=geo(d.bairro);if(!ll)continue;const k=norm(d.bairro);if(!g.has(k))g.set(k,{nome:d.bairro,ll,f:[],q:[]});g.get(k)[d.status==='feito'?'f':'q'].push(d)}
+ const bs=[...g.values()].filter(b=>m.f==='todos'||(m.f==='feito'?b.f.length:b.q.length));
+ const col=v=>v==null?'var(--mut)':v>=9?'#7A1F35':v>=8?'#A8475E':'#E3A9B7';
+ const sem=all().filter(d=>d.bairro&&!geo(d.bairro)).length,semB=all().filter(d=>d.status==='feito'&&!d.bairro).length;
+ const sel=m.sel&&g.get(m.sel);
+ const tiete=[[-23.50,-46.88],[-23.515,-46.78],[-23.525,-46.74],[-23.52,-46.70],[-23.515,-46.67],[-23.51,-46.64],[-23.515,-46.61],[-23.505,-46.57],[-23.49,-46.50]],pin=[[-23.525,-46.74],[-23.55,-46.725],[-23.575,-46.705],[-23.60,-46.697],[-23.63,-46.70],[-23.66,-46.706],[-23.69,-46.70],[-23.72,-46.69]];
+ return `${hd('Nosso mapa',`${new Set(feitos().filter(d=>d.bairro).map(d=>norm(d.bairro))).size} bairros explorados`)}
+ <div class="scroll">${[['todos','Tudo'],['feito','Já fomos'],['quero','Quero ir']].map(([k,l])=>`<button class="chip ${m.f===k?'on':''}" data-act="mf" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="scroll" style="margin-top:8px"><button class="chip ${!m.cat?'on':''}" data-act="mcat" data-v="">Todas as categorias</button>${CK.map(k=>`<button class="chip ${m.cat===k?'on':''}" data-act="mcat" data-v="${k}"><span class="ic" style="width:18px;height:18px;border-radius:50%;background:${CATS[k].c}">${ico(CATS[k].i,11,2.2)}</span>${CATS[k].n}</button>`).join('')}</div>
+ <div style="background:var(--mapbg);border-radius:22px;margin-top:12px;overflow:hidden">
+ <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;overflow:hidden" role="img" aria-label="Mapa de São Paulo com os bairros dos dates">
+  <path d="${path(tiete)}" fill="none" style="stroke:var(--river)" stroke-width="7" stroke-linecap="round"/><path d="${path(pin)}" fill="none" style="stroke:var(--river)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="${px([-23.587,-46.657])[0]}" cy="${px([-23.587,-46.657])[1]}" r="9" style="fill:var(--park)"/>
+  <text x="${px([-23.49,-46.86])[0]}" y="${px([-23.49,-46.86])[1]}" font-size="10" style="fill:var(--rivtx)" font-family="Inter">Rio Tietê</text>
+  <text x="${px([-23.70,-46.74])[0]}" y="${px([-23.70,-46.74])[1]}" font-size="10" style="fill:var(--rivtx)" font-family="Inter">Rio Pinheiros</text>
+  ${Object.values(ORIG).map(o=>{const [x,y]=px(o.ll);return `<rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2" style="fill:var(--ink)"/><text x="${x+9}" y="${y+4}" font-size="10" font-weight="600" style="fill:var(--ink)" font-family="Inter">${o.n}</text>`}).join('')}
+  ${bs.sort((a,b)=>(b.f.length+b.q.length)-(a.f.length+a.q.length)).map(b=>{const [x,y]=px(b.ll);const nf_=b.f.length,v=avg(b.f.map(nota).filter(z=>z!=null)),r=nf_?9+Math.min(14,nf_*3):9;const on=m.sel===norm(b.nome);
+   return `<g data-act="msel" data-v="${esc(norm(b.nome))}" style="cursor:pointer">${nf_?`<circle cx="${x}" cy="${y}" r="${r}" fill="${col(v)}" stroke="#fff" style="${on?'stroke:var(--ink)':''}" stroke-width="${on?3:2}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="#fff" font-family="Inter">${v!=null?nf(Math.round(v*10)/10):nf_}</text>`:`<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--card)" fill-opacity=".85" stroke="#A8475E" stroke-width="2" stroke-dasharray="3 3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="#A8475E" font-family="Inter">${b.q.length}</text>`}<text x="${x}" y="${y+r+12}" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--ink)" font-family="Inter">${esc(b.nome)}</text></g>`}).join('')}
+ </svg></div>
+ <div class="row wrap xs mut" style="gap:10px 16px;margin-top:10px"><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#E3A9B7"></i>nota até 7,9</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#A8475E"></i>8 a 8,9</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#7A1F35"></i>9 ou mais</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;border:2px dashed #A8475E"></i>quero ir</span><span>bolinha maior = mais dates</span></div>
+ ${sel?`<div class="card stack" style="margin-top:12px"><h2 style="font-size:22px;font-weight:500">${esc(sel.nome)}</h2>${[...sel.f,...sel.q].map(d=>item(d)).join('')}</div>`:`<p class="xs mut">Toquem numa bolinha para ver os dates do bairro.</p>`}
+ ${semB?`<p class="xs mut">${semB} date${semB>1?'s':''} feito${semB>1?'s':''} ainda sem bairro: coloquem o bairro em Editar para ele aparecer aqui.</p>`:''}${sem?`<p class="xs mut">${sem} com bairro que o mapa ainda não conhece.</p>`:''}`};
+
+/* momento */
+V.momento=()=>{const m=UI.mo;const cids=[...new Set(EV.map(e=>e.cidade||'São Paulo'))];const ev=EV.filter(e=>(!m.cid.length||m.cid.includes(e.cidade||'São Paulo'))&&(!m.cat||e.cat===m.cat)).sort((a,b)=>(a.dataIni||'').localeCompare(b.dataIni||''));const fontes=[...new Set(EV.map(e=>e.fonte).filter(Boolean))];const atual=EV.map(e=>e.atualizadoEm).filter(Boolean).sort().pop();
+ return `${hd('Dates do momento','Próximos 30 dias em SP e região','inicio')}
+ <div class="card stack"><div class="row b sm">${ico('pin',18)}Cidades</div><div class="row wrap" style="gap:6px">${['São Paulo','Guarulhos','Santo André','São Bernardo','Osasco','Barueri'].map(c=>`<button class="chip ${m.cid.includes(c)?'on':''}" data-act="mocid" data-v="${c}">${c}${cids.includes(c)?'':' · 0'}</button>`).join('')}</div>
+ <div class="xs mut">${atual?'Atualizado em '+fdate(atual)+' · ':''}Fontes desta busca: ${fontes.map(esc).join(', ')||'—'}</div></div>
+ <div class="scroll" style="margin-top:12px"><button class="chip ${!m.cat?'on':''}" data-act="mocat" data-v="">Tudo</button>${[...new Set(EV.map(e=>e.cat))].map(k=>`<button class="chip ${m.cat===k?'on':''}" data-act="mocat" data-v="${k}"><span class="ic" style="width:18px;height:18px;border-radius:50%;background:${cat(k).c}">${ico(cat(k).i,11,2.2)}</span>${cat(k).n}</button>`).join('')}</div>
+ <div class="stack" style="margin-top:12px">${ev.length?ev.map(e=>{const dn=[...D.values()].some(d=>d.evento===e.id);return `<div class="card row" style="align-items:flex-start;gap:12px">${dot(e.cat)}<div style="flex:1" class="stack"><div style="display:flex;flex-direction:column;gap:3px"><span class="xs b" style="color:var(--ac)">${esc(e.quando)}</span><span style="font-family:Fraunces,serif;font-size:18px;line-height:1.2">${esc(e.nome)}</span><span class="sm mut">${esc(e.local)}${e.cidade&&e.cidade!=='São Paulo'?' · '+esc(e.cidade):''}</span><span class="xs mut">${esc(e.sub||cat(e.cat).n)} · ${PER[e.periodo]||''} · ${e.custoEst!=null?brl(e.custoEst)+' por casal (estimativa)':'valor a confirmar'} · via ${esc(e.fonte)}</span></div>
+ <div class="grid2">${e.link&&/^https:\/\//.test(e.link)?`<a class="btn ghost" style="min-height:42px;font-size:13px" href="${esc(e.link)}">Ver evento</a>`:`<a class="btn ghost" style="min-height:42px;font-size:13px" href="https://www.google.com/search?q=${encodeURIComponent(e.nome+' '+(e.local||''))}">Buscar</a>`}<button class="btn" style="min-height:42px;font-size:13px;${dn?'background:var(--ok)':''}" data-act="evadd" data-v="${esc(e.id)}">${dn?'Na lista':'Quero ir'}</button></div></div></div>`}).join(''):`<p class="empty">Nenhum evento nesse filtro.</p>`}</div>
+ <p class="xs mut" style="margin-top:16px">Esses eventos foram buscados pelo Claude em agendas públicas. Instagram, TikTok, Facebook e X não deixam outros apps pesquisarem eventos, então a atualização é feita a partir de agendas e do Google.</p>`};
+
+/* nós */
+V.nos=()=>{const f=feitos(),ano=new Date().getFullYear(),hj=today().slice(5);const umano=f.filter(d=>d.data&&d.data.slice(5)===hj&&+d.data.slice(0,4)<ano);
+ const des=desafio();const c=conq();
+ return `${hd('Nós dois','Memórias, conquistas e o que vem por aí')}
+ ${umano.length?`<a class="it" href="#date-${esc(umano[0].id)}" style="margin-bottom:12px">${(umano[0].fotos||[])[0]?`<img src="${fotoUrl(umano[0].fotos[0])}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover">`:dot(umano[0].cat,56)}<div><div class="xs b" style="color:var(--ac)">Neste dia, há ${ano-+umano[0].data.slice(0,4)} ano(s)</div><div style="font-family:Fraunces,serif;font-size:18px">${esc(umano[0].nome)}</div></div></a>`:''}
+ ${des?`<a href="#explorar" data-act="gocat" data-v="${des}" class="card" style="display:block;background:var(--ok);color:#fff;text-decoration:none;margin-bottom:12px"><div class="xs b" style="opacity:.85">Desafio de ${new Date().toLocaleDateString('pt-BR',{month:'long'})}</div><div style="font-family:Fraunces,serif;font-size:21px">Um date de ${CATS[des].n}</div><div class="sm" style="opacity:.9">Categoria que vocês ainda não fizeram.</div></a>`:''}
+ <div class="grid2">${[['linha','photo','Linha do tempo',f.length+' memórias'],['retro','star','Retrospectiva',''+ano],['conquistas','trophy','Conquistas',c.filter(x=>x.ok).length+' de '+c.length],['gastos','chart','Gastos',brl(f.reduce((s,d)=>s+(custo(d)||0),0))],['match','heart','Match de ideias',[...M.values()].filter(v=>v.a&&v.b).length+' matches'],['surpresa','gift','Date surpresa',SUR.dia?fdate(SUR.dia):'planejar'],['momento','spark','Dates do momento',EV.length+' eventos'],['ajustes','gear','Ajustes','nomes, lembrete']].map(([h,i,t,s])=>`<a class="card" href="#${h}" style="text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:14px;min-height:96px"><span style="color:var(--ac)">${ico(i,22)}</span><span><span class="b" style="display:block;font-size:15px">${t}</span><span class="xs mut">${esc(s)}</span></span></a>`).join('')}</div>`};
+function desafio(){const fe=new Set(feitos().map(d=>d.cat));const nao=CK.filter(k=>!fe.has(k)&&k!=='via');if(!nao.length)return null;return nao[new Date().getMonth()%nao.length]}
+function conq(){const f=feitos(),ns=f.map(nota).filter(x=>x!=null),b=new Set(f.filter(d=>d.bairro).map(d=>norm(d.bairro))).size,cs=new Set(f.map(d=>d.cat)).size;
+ return [['Primeiro date avaliado',ns.length,1],['Nota 9 ou mais',ns.some(x=>x>=9)?1:0,1],['5 bairros diferentes',b,5],['10 dates feitos',f.length,10],['Todas as 9 categorias',cs,9],['Primeira viagem',f.filter(d=>d.cat==='via').length,1],['Date de até R$ 50',f.filter(d=>(custo(d)??999)<=50).length,1],['3 dates à noite',f.filter(d=>d.periodo==='n').length,3],['3 dates de dia',f.filter(d=>d.periodo==='d').length,3],['25 dates feitos',f.length,25]].map(([n,v,t])=>({n,v:Math.min(v,t),t,ok:v>=t}))}
+
+V.linha=()=>{const f=feitos().sort((a,b)=>(b.data||'').localeCompare(a.data||''));return `${hd('Linha do tempo','Cada date feito vira uma memória','nos')}${f.length?`<div class="stack" style="border-left:2px solid var(--line);margin-left:6px;padding-left:16px;gap:14px">${f.map(d=>`<a class="card" href="#date-${esc(d.id)}" style="text-decoration:none;color:var(--ink);display:block">${(d.fotos||[]).length?`<div class="scroll" style="margin-bottom:10px">${d.fotos.map(x=>`<img src="${fotoUrl(x)}" alt="" style="height:140px;border-radius:12px">`).join('')}</div>`:''}<div class="row" style="justify-content:space-between"><div><div class="b">${esc(d.nome)}</div><div class="xs mut">${esc(d.bairro||cat(d.cat).n)} · ${d.data?fdate(d.data):'sem data'}</div></div><span class="pill p-ok">${nota(d)!=null?nf(nota(d)):'—'}</span></div>${d.obs?`<p class="sm mut" style="margin:8px 0 0">${esc(d.obs)}</p>`:''}</a>`).join('')}</div>`:`<p class="empty">Quando marcarem um date como feito, ele aparece aqui.</p>`}`};
+
+V.retro=()=>{const y=UI.retro;const f=feitos().filter(d=>d.data?+d.data.slice(0,4)===y:y===new Date().getFullYear());const ns=f.map(nota).filter(x=>x!=null);const best=[...f].sort((a,b)=>(nota(b)??-1)-(nota(a)??-1))[0];const tot=f.reduce((s,d)=>s+(custo(d)||0),0);
+ const cc={};f.forEach(d=>cc[d.cat]=(cc[d.cat]||0)+1);const fav=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];const cb=f.filter(d=>custo(d)&&nota(d)).sort((a,b)=>custo(a)/nota(a)-custo(b)/nota(b))[0];
+ const tile=(v,l)=>`<div style="background:#7E2E43;border-radius:20px;padding:16px"><div class="big" style="font-size:34px">${v}</div><div class="sm" style="color:#F6D7DF">${l}</div></div>`;
+ return `<div style="background:#6B2236;color:#FFF6F3;margin:-20px -16px;padding:20px 20px 40px;min-height:100vh"><div class="row" style="justify-content:space-between"><a class="back" href="#nos" style="background:#7E2E43;color:#fff" aria-label="Voltar">${ico('back')}</a><div class="row">${[y-1,y].map(a=>`<button class="chip ${a===y?'on':''}" data-act="ry" data-v="${a}" style="${a===y?'background:#FFF6F3;color:#6B2236;border-color:#FFF6F3':'background:transparent;color:#FFF6F3;border-color:#A8475E'}">${a}</button>`).join('')}</div></div>
+ <p style="margin:24px 0 4px;color:#F6D7DF">A retrospectiva de vocês</p><h1 style="font-size:60px">${y}</h1>
+ <div class="grid2" style="margin-top:20px">${tile(f.length,'dates feitos')}${tile(new Set(f.filter(d=>d.bairro).map(d=>norm(d.bairro))).size,'bairros explorados')}${tile(brl(tot),'investidos em vocês')}${tile(ns.length?nf(Math.round(avg(ns)*10)/10):'—','nota média')}</div>
+ ${best?`<div style="background:#FFF6F3;color:#2E1F25;border-radius:24px;padding:20px;margin-top:14px"><div class="xs b" style="color:#8A3349">O date do ano</div><div style="font-family:Fraunces,serif;font-size:30px;font-weight:600">${esc(best.nome)}</div><div class="sm" style="color:#6E555E">${esc(best.bairro||cat(best.cat).n)} · nota ${nf(nota(best))} · ${brl(custo(best))}</div></div>`:''}
+ <div class="stack" style="margin-top:18px;gap:8px;font-size:16px">${fav?`<span>Categoria favorita: <b>${cat(fav[0]).n}</b></span>`:''}${cb?`<span>Melhor custo-benefício: <b>${esc(cb.nome)}</b></span>`:''}<span>Ainda faltam <b>${CK.length-new Set(f.map(d=>d.cat)).size} categorias</b> pra explorar</span></div></div>`};
+
+V.conquistas=()=>{const c=conq(),des=desafio();return `${hd('Conquistas',c.filter(x=>x.ok).length+' de '+c.length+' desbloqueadas','nos')}
+ ${des?`<div class="card" style="background:var(--ok);color:#fff;margin-bottom:12px"><div class="xs b" style="opacity:.85">Desafio do mês</div><div style="font-family:Fraunces,serif;font-size:21px">Um date de ${CATS[des].n}</div><a href="#explorar" data-act="gocat" data-v="${des}" class="btn" style="background:#fff;color:#2F5540;margin-top:10px;min-height:44px">Ver ideias</a></div>`:''}
+ <div class="grid2">${c.map(x=>`<div class="card stack" style="gap:8px;${x.ok?'box-shadow:inset 0 0 0 2px var(--ac)':''}"><span class="ic" style="width:40px;height:40px;border-radius:50%;background:${x.ok?'var(--ac)':'var(--soft)'};color:${x.ok?'var(--acink)':'var(--mut)'}">${ico('trophy',20)}</span><span class="b sm" style="line-height:1.25">${x.n}</span><div style="height:6px;border-radius:3px;background:var(--soft)"><div style="height:100%;border-radius:3px;width:${Math.round(x.v/x.t*100)}%;background:var(--ac)"></div></div><span class="xs mut">${x.ok?'desbloqueada':x.v+' de '+x.t}</span></div>`).join('')}</div>`};
+
+V.gastos=()=>{const f=feitos().filter(d=>custo(d)!=null);const tot=f.reduce((s,d)=>s+custo(d),0),mx=Math.max(1,...f.map(custo));const pm={};f.filter(d=>d.data).forEach(d=>{const k=d.data.slice(0,7);pm[k]=(pm[k]||0)+custo(d)});const meses=Object.entries(pm).sort().slice(-6),mm=Math.max(1,...meses.map(x=>x[1]));
+ const cb=f.filter(d=>nota(d)).map(d=>({d,r:custo(d)/nota(d)})).sort((a,b)=>a.r-b.r);
+ return `${hd('Gastos','Sempre por casal','nos')}
+ <div class="grid2"><div class="card"><div class="xs mut">Total</div><div class="big">${brl(tot)}</div></div><div class="card"><div class="xs mut">Média por date</div><div class="big">${f.length?brl(Math.round(tot/f.length*100)/100):'—'}</div></div></div>
+ ${CFG.metaMensal&&meses.length?`<p class="sm" style="margin:10px 0 0">Meta do mês: ${brl(CFG.metaMensal)} · gasto em ${new Date().toLocaleDateString('pt-BR',{month:'long'})}: <b>${brl(pm[today().slice(0,7)]||0)}</b></p>`:''}
+ <div class="card stack" style="margin-top:12px"><span class="b sm">Por mês</span>${meses.length?meses.map(([k,v])=>`<div><div class="row sm" style="justify-content:space-between"><span>${pdate(k+'-01').toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})}</span><b>${brl(v)}</b></div><div style="height:10px;border-radius:5px;background:var(--soft)"><div style="height:100%;border-radius:5px;width:${v/mm*100}%;background:var(--ac)"></div></div></div>`).join(''):`<span class="xs mut">Aparece quando a data de cada date estiver preenchida.</span>`}</div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">Quanto custou cada date</span>${f.sort((a,b)=>custo(b)-custo(a)).map(d=>`<div><div class="row sm" style="justify-content:space-between"><span>${esc(d.nome)}</span><b>${brl(custo(d))}${d.custoReal==null?' <span class="xs mut">est.</span>':''}</b></div><div style="height:10px;border-radius:5px;background:var(--soft)"><div style="height:100%;border-radius:5px;width:${custo(d)/mx*100}%;background:${cat(d.cat).c}"></div></div></div>`).join('')||'<span class="xs mut">Nenhum date feito ainda.</span>'}</div>
+ ${cb.length?`<div class="card stack" style="margin-top:12px"><div><div class="b sm">Custo por ponto de nota</div><div class="xs mut">Quanto menor, melhor o custo-benefício</div></div>${cb.map((x,i)=>`<div class="row sm" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span>${esc(x.d.nome)}</span><span style="${i?'':'color:var(--ok);font-weight:600'}">${brl(Math.round(x.r*100)/100)} / ponto</span></div>`).join('')}</div>`:''}
+ <label class="f" style="margin-top:14px">Meta de gasto por mês (casal)<input class="in" inputmode="decimal" value="${CFG.metaMensal??''}" placeholder="R$" data-ch="meta"></label>`};
+
+/* match */
+let deck=[],dx=0,drag=false,sx=0;
+function buildDeck(){const r=all().filter(d=>d.status!=='feito'&&(M.get(d.id)||{})[ME]===undefined);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}deck=r.map(d=>d.id)}
+V.match=()=>{if(!ME)return quemView('match');deck=deck.filter(id=>D.has(id)&&D.get(id).status!=='feito');if(!deck.length)buildDeck();const cur=D.get(deck[0]),nx=D.get(deck[1]);const ms=[...M.entries()].filter(([id,v])=>v.a&&v.b&&D.has(id)&&D.get(id).status!=='feito');
+ return `${hd('Match de ideias','Você é '+esc(nomeDe(ME))+' · '+ms.length+' matches','nos')}
+ <div class="row xs b mut" style="justify-content:space-between;margin-bottom:8px"><span>← não é bem isso</span><span>quero muito →</span></div>
+ <div style="position:relative;height:400px;touch-action:pan-y">
+ ${nx?`<div class="card" style="position:absolute;inset:14px 10px 0;opacity:.75;transform:scale(.96)"><div class="xs mut">Próxima</div><div style="font-family:Fraunces,serif;font-size:20px">${esc(nx.nome)}</div></div>`:''}
+ ${cur?`<div id="swipe" class="card" style="position:absolute;inset:0 0 16px;box-shadow:0 14px 34px rgba(107,34,54,.16);display:flex;flex-direction:column;gap:12px;touch-action:none;user-select:none;cursor:grab;padding:22px">
+  <div style="height:150px;border-radius:18px;background:color-mix(in srgb,${cat(cur.cat).c} 16%,var(--card));display:grid;place-items:center">${dot(cur.cat,72)}</div>
+  ${badge(cur.cat)}<div style="font-family:Fraunces,serif;font-size:30px;font-weight:600;line-height:1.1">${esc(cur.nome)}</div><div class="sm mut">${esc(cur.sub||'')} · ${PER[cur.periodo]||''} · ${brl(cur.custoEst)} por casal</div>
+  <span id="stY" style="position:absolute;top:26px;left:22px;border:3px solid var(--ok);color:var(--ok);border-radius:10px;padding:2px 10px;font-weight:600;font-size:22px;transform:rotate(-14deg);opacity:0;background:var(--card)">QUERO</span>
+  <span id="stN" style="position:absolute;top:26px;right:22px;border:3px solid var(--ac);color:var(--ac);border-radius:10px;padding:2px 10px;font-weight:600;font-size:22px;transform:rotate(14deg);opacity:0;background:var(--card)">PASSO</span>
+ </div>`:`<div class="card empty" style="position:absolute;inset:0;display:grid;place-items:center">Você passou por todas as ideias. Quando entrarem novas, elas aparecem aqui.</div>`}</div>
+ ${cur?`<div class="row" style="justify-content:center;gap:28px;margin-top:6px"><button class="back" style="width:64px;height:64px;border-radius:50%;border:1px solid var(--line)" data-act="sw" data-v="0" aria-label="Passo">${ico('x',26,2)}</button><button class="back" style="width:64px;height:64px;border-radius:50%;background:var(--ac);color:var(--acink)" data-act="sw" data-v="1" aria-label="Quero">${ico('heart',26,2)}</button></div>`:''}
+ <div class="sec">Vocês dois querem</div>${ms.length?`<div class="stack" style="gap:10px">${ms.map(([id])=>item(D.get(id))).join('')}</div>`:`<p class="sm mut">Quando os dois arrastarem a mesma ideia pra direita, ela aparece aqui e ganha prioridade no sorteio.</p>`}
+ <button class="btn ghost" style="margin-top:16px" data-act="trocar">Não sou ${esc(nomeDe(ME))}</button>`};
+function swipe(like){const id=deck[0];if(!id)return;const el=$('#swipe');if(el){el.style.transition='transform .25s';el.style.transform=`translateX(${like?520:-520}px) rotate(${like?28:-28}deg)`}
+ const before=M.get(id)||{};voto(id,like);deck.shift();const other=ME==='a'?'b':'a';setTimeout(()=>{if(like&&before[other])toast('Deu match: '+D.get(id).nome);render()},240)}
+function bindSwipe(){const el=$('#swipe');if(!el)return;
+ el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+ el.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;$('#stY').style.opacity=Math.max(0,Math.min(1,dx/90));$('#stN').style.opacity=Math.max(0,Math.min(1,-dx/90))});
+ const up=()=>{if(!drag)return;drag=false;if(dx>110)swipe(true);else if(dx<-110)swipe(false);else{el.style.transition='transform .25s';el.style.transform='';$('#stY').style.opacity=0;$('#stN').style.opacity=0}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+
+function quemView(back){return `${hd('Quem é você?','Pra separar as notas e o match de cada um','nos')}<div class="grid2">${['a','b'].map(k=>`<button class="btn ${k==='a'?'':'dark'}" style="min-height:64px;font-size:17px" data-act="quem" data-v="${k}">${esc(nomeDe(k))}</button>`).join('')}</div><p class="xs mut">Fica salvo só neste aparelho. Os nomes mudam em Ajustes.</p>`}
+
+V.surpresa=()=>{if(!ME)return quemView('surpresa');const o=ME==='a'?'b':'a',mine=SUR[ME]||{},his=SUR[o]||{};const chegou=SUR.dia&&today()>=SUR.dia;
+ const op=all().filter(d=>d.status!=='feito').sort((a,b)=>a.nome.localeCompare(b.nome));
+ return `${hd('Date surpresa','Cada um planeja metade. A parte do outro fica escondida até o dia.','nos')}
+ <div class="card stack"><label class="f">1 · Quando vai ser<input class="in" type="date" value="${esc(SUR.dia||'')}" data-ch="sdia"></label></div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">2 · A sua metade (${esc(nomeDe(ME))})</span>
+  <label class="f" style="font-weight:500">O que você vai preparar<select class="in" data-ch="sid"><option value="">Escolher da lista…</option>${op.map(d=>`<option value="${esc(d.id)}" ${mine.id===d.id?'selected':''}>${esc(d.nome)}</option>`).join('')}</select></label>
+  <label class="f" style="font-weight:500">Ou escreva<input class="in" value="${esc(mine.txt||'')}" placeholder="Ex.: jantar num lugar novo" data-ch="stxt"></label>
+  <label class="f" style="font-weight:500">Dica pro outro<input class="in" value="${esc(mine.dica||'')}" placeholder="Ex.: vai de tênis confortável" data-ch="sdica"></label></div>
+ <div class="card stack" style="margin-top:12px;background:var(--dark);color:var(--darkink)"><span class="b sm">3 · A metade de ${esc(nomeDe(o))}</span>
+  ${his.id||his.txt?(chegou?`<div style="font-family:Fraunces,serif;font-size:22px">${esc(his.txt||D.get(his.id)?.nome||'')}</div>`:`<div class="row sm">${ico('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3',26)}<span>Escondida até ${SUR.dia?fdate(SUR.dia):'o dia marcado'}${his.dica?'. Dica: “'+esc(his.dica)+'”':''}</span></div>`):`<span class="sm" style="opacity:.8">${esc(nomeDe(o))} ainda não escolheu a parte dele.</span>`}</div>
+ <button class="btn ghost" style="margin-top:16px" data-act="surreset">Começar um novo date surpresa</button>`};
+
+V.ajustes=()=>`${hd('Ajustes','','nos')}
+ <div class="card stack"><span class="b">O casal</span><div class="grid2"><label class="f">Nome 1<input class="in" value="${esc(CFG.nomeA)}" data-ch="nome" data-k="nomeA"></label><label class="f">Nome 2<input class="in" value="${esc(CFG.nomeB)}" data-ch="nome" data-k="nomeB"></label></div>
+ <div class="sm">Neste aparelho você é: <b>${ME?esc(nomeDe(ME)):'ninguém ainda'}</b></div><div class="grid2">${['a','b'].map(k=>`<button class="btn ${ME===k?'':'ghost'}" data-act="quem" data-v="${k}">Sou ${esc(nomeDe(k))}</button>`).join('')}</div></div>
+ <div class="card stack" style="margin-top:12px"><span class="b">Lembrete de date</span><span class="sm mut">Aparece um aviso no Início quando passar esse tempo sem date.</span><div class="row wrap">${[[0,'Desligado'],[14,'14 dias'],[21,'21 dias'],[30,'30 dias']].map(([v,l])=>`<button class="chip ${(CFG.lembreteDias||0)===v?'on':''}" data-act="lemb" data-v="${v}">${l}</button>`).join('')}</div></div>
+ <div class="card stack" style="margin-top:12px"><span class="b">Compartilhar com o outro</span><span class="sm mut">Quem tem o link do site vê e edita tudo, sem login. Mandem o link só um pro outro.</span><button class="btn ghost" data-act="copylink">Copiar link do site</button></div>
+ <div class="card stack" style="margin-top:12px"><span class="b">Backup</span><span class="sm mut">${D.size} dates salvos no banco do casal.</span><button class="btn ghost" data-act="copiar">Copiar tudo (JSON)</button></div>`;
+
+/* ---------- render ---------- */
+let pend=false;
+function render(force){const act=document.activeElement;if(!force&&(drag||(location.hash==='#novo'&&$('#fNome')))){pend=pend||drag;return}if(!force&&act&&$('#app').contains(act)&&/INPUT|TEXTAREA|SELECT/.test(act.tagName)&&act.type!=='range'){pend=true;return}pend=false;
+ const h=location.hash.slice(1)||'inicio';nav(h);let html;
+ if(!loaded&&!offline)html=`<p class="empty">Carregando os dates de vocês…</p>`;
+ else if(h.startsWith('date-'))html=V.date(h.slice(5));
+ else html=(V[h]||V.inicio)();
+ if(offline&&!D.size)html=`<div class="card" style="margin-bottom:12px"><b>Não deu pra conectar ao banco de vocês.</b><p class="sm mut" style="margin:4px 0 0">Confira a internet. Se o site é novo, falta preencher o config.js com o endereço do Supabase.</p></div>`+html;
+ $('#app').innerHTML=html;if(h==='explorar')lista();if(h==='match')bindSwipe()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},50));
+let lastH=location.hash;window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='explorar'&&!lastH.startsWith('#date-'))UI.ex.lim=60;lastH=location.hash;render(true);window.scrollTo(0,0)});
+
+/* ---------- ações ---------- */
+const curId=()=>{const h=location.hash.slice(1);return h.startsWith('date-')?h.slice(5):null};
+const saveEx=()=>{try{localStorage.setItem('cdc-ex',JSON.stringify({...UI.ex,lim:undefined}))}catch(e){}};
+const A={
+ sper:t=>{UI.sort.per=t.dataset.v;render()},smax:t=>{UI.sort.max=t.dataset.v;render()},scat:t=>{UI.sort.cat=t.dataset.v;render()},srep:()=>{UI.sort.semRep=!UI.sort.semRep;render()},sortear:()=>{sortear();render()},
+ gocat:(t,e)=>{UI.ex={...UI.ex,cat:t.dataset.v,sub:'',st:'todos'};saveEx()},gosub:t=>{UI.ex={...UI.ex,cat:t.dataset.c,sub:t.dataset.v,st:'todos'};saveEx();location.hash='explorar'},
+ xst:t=>{UI.ex.st=t.dataset.v;saveEx();render()},xcat:t=>{UI.ex.cat=t.dataset.v;UI.ex.sub='';saveEx();render()},xsub:t=>{UI.ex.sub=t.dataset.v;saveEx();render()},xper:t=>{UI.ex.per=t.dataset.v;saveEx();render()},mais:()=>{UI.ex.lim+=60;lista()},
+ fav:()=>{const id=curId();upd(id,{fav:!D.get(id).fav});render()},
+ st:t=>{const id=curId();const v=t.dataset.v;const p={status:v};if(v==='feito'&&!D.get(id).data)p.data=today();upd(id,p);render(true)},
+ rmfoto:t=>{const id=curId();upd(id,{fotos:(D.get(id).fotos||[]).filter(f=>f!==t.dataset.v)});render()},
+ del:()=>{const id=curId();sheet(`<h2 style="font-size:22px">Apagar “${esc(D.get(id)?.nome)}”?</h2><p class="sm mut">Some da lista dos dois. Não dá pra desfazer.</p><div class="grid2"><button class="btn ghost" data-act="cls">Cancelar</button><button class="btn" data-act="delok">Apagar</button></div>`)},
+ delok:()=>{const id=curId();apagar(id);closeSheet();location.hash='explorar';toast('Date apagado')},cls:closeSheet,
+ edit:()=>{const d=D.get(curId());FORM={cat:d.cat,per:d.periodo||'q'};sheet(`<h2 style="font-size:24px;margin-bottom:14px">Editar date</h2>${form(d)}<div class="grid2" style="margin-top:16px"><button class="btn ghost" data-act="cls">Cancelar</button><button class="btn" data-act="editok">Salvar</button></div>`)},
+ editok:()=>{const p=formData();if(!p)return;upd(curId(),p);closeSheet();render(true)},
+ fcat:t=>{FORM.cat=t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t));$('#fSub').innerHTML=CATS[FORM.cat].s.map(s=>`<option>${esc(s)}</option>`).join('')},
+ fper:t=>{FORM.per=t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t))},
+ salvar:t=>{const p=formData();if(!p)return;const st=t.dataset.v;const id=criar({...p,status:st,origem:'novo',criadoEm:today(),...(st==='feito'?{data:today()}:{})});toast('Date adicionado');location.hash='date-'+id},
+ mf:t=>{UI.map.f=t.dataset.v;render()},mcat:t=>{UI.map.cat=t.dataset.v;UI.map.sel=null;render()},msel:t=>{UI.map.sel=UI.map.sel===t.dataset.v?null:t.dataset.v;render()},
+ mocid:t=>{const c=t.dataset.v,a=UI.mo.cid;UI.mo.cid=a.includes(c)?a.filter(x=>x!==c):[...a,c];render()},mocat:t=>{UI.mo.cat=t.dataset.v;render()},
+ evadd:t=>{const e=EV.find(x=>x.id===t.dataset.v);if(!e)return;const ex=all().find(d=>d.evento===e.id);if(ex){location.hash='date-'+ex.id;return}const id=criar({nome:e.nome,cat:e.cat,sub:e.sub||'',periodo:e.periodo||'q',bairro:e.bairro||'',custoEst:e.custoEst??null,link:e.link||'',status:'quero',origem:'evento',evento:e.id,quando:e.quando,criadoEm:today()});toast('Foi pra lista de vocês');render()},
+ ry:t=>{UI.retro=+t.dataset.v;render()},
+ sw:t=>swipe(t.dataset.v==='1'),quem:t=>{ME=t.dataset.v;try{localStorage.setItem('cdc-quem',ME)}catch(e){}deck=[];render()},trocar:()=>{ME=ME==='a'?'b':'a';try{localStorage.setItem('cdc-quem',ME)}catch(e){}deck=[];render()},
+ surreset:()=>{setSur({dia:'',a:{},b:{}},true);render()},
+ lemb:t=>{setCfg({lembreteDias:+t.dataset.v});render()},
+ copylink:async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copiado')}catch(e){toast(location.href.split('#')[0])}},
+ copiar:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(all(),null,1));toast('Copiado')}catch(e){toast('Não deu pra copiar neste aparelho')}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(e.target===$('#sheet'))return;const f=A[t.dataset.act];if(f){if(t.tagName!=='A'||t.dataset.act!=='gocat')e.preventDefault();f(t,e);if(t.dataset.act==='gocat')location.hash='explorar'}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(location.hash==='#match'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight')swipe(true);if(e.key==='ArrowLeft')swipe(false)}});
+let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){UI.ex.q=t.value;UI.ex.lim=60;clearTimeout(qt);qt=setTimeout(()=>{saveEx();lista()},120)}if(t.dataset.ch==='nota'){const l=t.closest('label').querySelector('b');if(l)l.textContent=nf(+t.value)}});
+document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.ch;if(!c)return;const id=curId();
+ if(c==='xmax'){UI.ex.max=t.value;saveEx();lista()}
+ if(c==='nota'){const k=t.dataset.k,v=+t.value,d=D.get(id);const p={[k==='a'?'notaA':'notaB']:v};const o=k==='a'?(d.notaB):(d.notaA??(d.notaB==null?null:d.nota));const vs=[v,o].filter(x=>typeof x==='number');p.nota=Math.round(avg(vs)*100)/100;if(k==='b'&&d.notaA==null&&typeof d.nota==='number')p.notaA=d.nota;upd(id,p);render(true)}
+ if(c==='fld'){upd(id,{[t.dataset.k]:t.value})}
+ if(c==='num'){const v=t.value.replace(/[^\d,.]/g,'').replace(',','.');upd(id,{[t.dataset.k]:v?+v:null})}
+ if(c==='meta'){const v=t.value.replace(/[^\d,.]/g,'').replace(',','.');setCfg({metaMensal:v?+v:null})}
+ if(c==='nome'){setCfg({[t.dataset.k]:t.value.trim()||(t.dataset.k==='nomeA'?'Pessoa 1':'Pessoa 2')})}
+ if(c==='sdia')setSur({dia:t.value});
+ if(c==='sid'||c==='stxt'||c==='sdica'){const k={sid:'id',stxt:'txt',sdica:'dica'}[c];setSur({[ME]:{...(SUR[ME]||{}),[k]:t.value}})}
+ if(c==='foto'&&assets){const fs=[...t.files];if(!fs.length)return;toast('Enviando '+fs.length+' foto(s)…');const ids=[];for(const f of fs){try{const r=await assets.upload(f);ids.push(r.id)}catch(err){toast(err&&err.message?err.message:'Não deu pra enviar a foto')}}if(ids.length){upd(id,{fotos:[...(D.get(id).fotos||[]),...ids]});render(true);toast('Foto salva')}}
+});
+
+/* ---------- conexão (Supabase) ---------- */
+let sb=null;const C=window.CDC_CONFIG||{};
+try{if(C.supabaseUrl&&C.supabaseKey&&window.supabase)sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey)}catch(e){sb=null}
+function fotoUrl(id){if(!sb)return '';return sb.storage.from('fotos').getPublicUrl(id).data.publicUrl}
+function makeDb(){
+ const cache=new Map();let ready=false;const subs=new Set();
+ const colOf=p=>p.split('/').slice(0,-1).join('/');
+ const snap=p=>({id:p.split('/').pop(),exists:cache.has(p),data:()=>cache.get(p),metadata:{fromCache:!ready,hasPendingWrites:false}});
+ const emit=()=>subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
+ async function load(){const out=new Map();let from=0;for(;;){const {data,error}=await sb.from('docs').select('path,data').range(from,from+999);if(error)throw error;data.forEach(r=>out.set(r.path,r.data));if(data.length<1000)break;from+=1000}cache.clear();out.forEach((v,k)=>cache.set(k,v));ready=true;emit()}
+ const merge=(a,b)=>{const o={...(a||{})};for(const k in b){const v=b[k];o[k]=v&&typeof v==='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])?merge(o[k],v):v}return o};
+ async function put(p,d){cache.set(p,d);emit();const {error}=await sb.from('docs').upsert({path:p,col:colOf(p),data:d,updated_at:new Date().toISOString()});if(error)throw error}
+ const doc=p=>({get:async()=>{if(!ready)await load();return snap(p)},set:d=>put(p,d),update:d=>put(p,merge(cache.get(p),d)),
+  delete:async()=>{cache.delete(p);emit();const {error}=await sb.from('docs').delete().eq('path',p);if(error)throw error},
+  onSnapshot:(next,err)=>{const f=()=>{if(ready)next(snap(p))};subs.add(f);f();return()=>subs.delete(f)}});
+ const collection=c=>({doc:id=>doc(c+'/'+id),onSnapshot:(next,err)=>{const f=()=>{if(!ready)return;const docs=[...cache.keys()].filter(k=>colOf(k)===c).map(snap);next({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})};subs.add(f);f();return()=>subs.delete(f)}});
+ sb.channel('docs-tudo').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{if(pl.eventType==='DELETE'){if(pl.old&&pl.old.path)cache.delete(pl.old.path)}else if(pl.new&&pl.new.path)cache.set(pl.new.path,pl.new.data);emit()}).subscribe();
+ setInterval(()=>{if(document.visibilityState==='visible')load().catch(()=>{})},60000);
+ load().catch(e=>{console.error(e);offline=true;clearTimeout(timer);render(true)});
+ return {doc,collection};
+}
+render(true);
+const timer=setTimeout(()=>{if(!loaded){offline=true;render(true)}},10000);
+(async()=>{
+ if(!sb){clearTimeout(timer);offline=true;render(true);return}
+ db=makeDb();
+ assets={upload:async f=>{const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;const {error}=await sb.storage.from('fotos').upload(path,f,{contentType:f.type||'image/jpeg'});if(error)throw error;return {id:path}}};
+ db.collection('dates').onSnapshot(s=>{D.clear();s.docs.forEach(x=>D.set(x.id,{...x.data(),id:x.id}));loaded=true;offline=false;clearTimeout(timer);render()});
+ db.collection('match').onSnapshot(s=>{M.clear();s.docs.forEach(x=>M.set(x.id,{...x.data()}));if(location.hash!=='#match')render()});
+ db.collection('eventos').onSnapshot(s=>{EV=s.docs.map(x=>({...x.data(),id:x.id}));render()});
+ db.doc('config/casal').onSnapshot(s=>{if(s.exists)CFG={...CFG,...s.data()};render()});
+ db.doc('config/surpresa').onSnapshot(s=>{SUR=s.exists?{...s.data()}:{};render()});
+})();
+}
+</script>
+</body>
+</html>
