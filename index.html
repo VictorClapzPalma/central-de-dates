@@ -70,7 +70,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .mk{border-radius:50%;display:grid;place-items:center;color:#fff;font:600 12px Inter,sans-serif;border:3px solid #fff;box-shadow:0 4px 12px rgba(46,31,37,.35);cursor:pointer;transition:transform .15s}
 .mk.q{background:rgba(255,255,255,.92);color:#A8475E;border:2.5px dashed #A8475E}.mk.on{transform:scale(1.25);box-shadow:0 0 0 4px #2E1F25,0 6px 16px rgba(46,31,37,.4)}
 .ml{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font:600 11px Inter,sans-serif;color:#2E1F25;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:7px;pointer-events:none}
-.lo .ml{display:none}#map .leaflet-tile-pane{filter:saturate(.55) sepia(.12)}#map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.5)}.st{width:14px;height:14px;border-radius:4px;background:#2E1F25;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.lo .ml{display:none}#map .leaflet-tile-pane{filter:saturate(.55) sepia(.12)}#map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.5)}.pn{position:relative;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(46,31,37,.35);cursor:pointer;transition:transform .15s;box-sizing:border-box}.pn.q{background:#fff;color:var(--c);border:2.5px dashed var(--c)}.pn.on{transform:scale(1.25);box-shadow:0 0 0 4px #2E1F25,0 6px 16px rgba(46,31,37,.4)}.pn b{position:absolute;top:-9px;right:-14px;font:600 10px Inter,sans-serif;color:#fff;padding:1px 5px;border-radius:8px;border:2px solid #fff}.st{width:14px;height:14px;border-radius:4px;background:#2E1F25;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 </style>
 <nav id="nav" aria-label="Navegação"></nav>
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"></div></div>
@@ -113,6 +113,17 @@ const fdate=s=>{const d=pdate(s);return d?d.toLocaleDateString('pt-BR',{day:'num
 const BAI={'santana':[-23.5026,-46.6253],'tucuruvi':[-23.48,-46.6037],'parada inglesa':[-23.487,-46.609],'jardim sao paulo':[-23.493,-46.617],'vila guilherme':[-23.511,-46.605],'casa verde':[-23.51,-46.657],'freguesia do o':[-23.499,-46.698],'lapa':[-23.527,-46.704],'vila leopoldina':[-23.531,-46.732],'barra funda':[-23.526,-46.665],'agua branca':[-23.523,-46.687],'perdizes':[-23.537,-46.678],'pompeia':[-23.531,-46.686],'pacaembu':[-23.547,-46.665],'higienopolis':[-23.544,-46.655],'bom retiro':[-23.527,-46.639],'centro':[-23.5475,-46.636],'se':[-23.5503,-46.634],'republica':[-23.544,-46.642],'consolacao':[-23.553,-46.66],'bela vista':[-23.558,-46.645],'avenida paulista':[-23.5614,-46.6559],'paulista':[-23.5614,-46.6559],'liberdade':[-23.558,-46.634],'cambuci':[-23.566,-46.622],'aclimacao':[-23.572,-46.63],'bras':[-23.544,-46.615],'mooca':[-23.559,-46.599],'tatuape':[-23.54,-46.576],'penha':[-23.526,-46.544],'vila prudente':[-23.583,-46.582],'ipiranga':[-23.587,-46.61],'vila mariana':[-23.5893,-46.6346],'paraiso':[-23.576,-46.641],'jardins':[-23.566,-46.666],'jardim paulista':[-23.571,-46.661],'cerqueira cesar':[-23.561,-46.668],'vila madalena':[-23.553,-46.691],'pinheiros':[-23.567,-46.692],'butanta':[-23.571,-46.708],'itaim bibi':[-23.585,-46.678],'itaim':[-23.585,-46.678],'vila olimpia':[-23.596,-46.686],'moema':[-23.601,-46.663],'ibirapuera':[-23.587,-46.657],'saude':[-23.618,-46.64],'campo belo':[-23.623,-46.668],'brooklin':[-23.615,-46.695],'morumbi':[-23.599,-46.721],'cidade jardim':[-23.588,-46.696],'jabaquara':[-23.646,-46.641],'santo amaro':[-23.654,-46.711],'interlagos':[-23.701,-46.697],'socorro':[-23.676,-46.703],'guarulhos':[-23.454,-46.533],'osasco':[-23.532,-46.792],'barueri':[-23.511,-46.876],'santo andre':[-23.663,-46.538],'sao bernardo':[-23.694,-46.565],'sao bernardo do campo':[-23.694,-46.565],'sao caetano':[-23.623,-46.551],'sao caetano do sul':[-23.623,-46.551]};
 const BNAME=Object.keys(BAI);
 const geo=b=>BAI[norm(b)]||null;
+const REGS={centro:'Centro',norte:'Zona Norte',sul:'Zona Sul',leste:'Zona Leste',oeste:'Zona Oeste',gsp:'Grande SP'};
+const RB={centro:['centro','se','republica','bela vista','consolacao','liberdade','bom retiro','cambuci','higienopolis','avenida paulista','paulista','aclimacao'],norte:['santana','tucuruvi','parada inglesa','jardim sao paulo','vila guilherme','casa verde','freguesia do o'],oeste:['lapa','vila leopoldina','barra funda','agua branca','perdizes','pompeia','pacaembu','pinheiros','vila madalena','butanta','jardins','jardim paulista','cerqueira cesar','itaim bibi','itaim','vila olimpia','morumbi','cidade jardim'],sul:['vila mariana','moema','ibirapuera','saude','campo belo','brooklin','jabaquara','santo amaro','interlagos','socorro','paraiso','ipiranga'],leste:['bras','mooca','tatuape','penha','vila prudente'],gsp:['guarulhos','osasco','barueri','santo andre','sao bernardo','sao bernardo do campo','sao caetano','sao caetano do sul']};
+const B2R={};for(const r in RB)RB[r].forEach(b=>B2R[b]=r);
+const llOf=d=>typeof d.lat==='number'&&typeof d.lng==='number'?[d.lat,d.lng]:null;
+const perto=ll=>{let best=null,bd=1e9;for(const k in BAI){const x=km(ll,BAI[k]);if(x<bd){bd=x;best=k}}return bd<6?best:null};
+const regiao=d=>{const b=norm(d.bairro);if(B2R[b])return B2R[b];const ll=llOf(d);if(ll){const p=perto(ll);if(p)return B2R[p]||null;return 'gsp'}return null};
+const NOM='https://nominatim.openstreetmap.org/';
+const bairroDe=a=>a?(a.suburb||a.neighbourhood||a.city_district||a.quarter||a.town||a.city||''):'';
+async function geocode(q){const u=NOM+'search?format=jsonv2&limit=1&addressdetails=1&countrycodes=br&accept-language=pt-BR&viewbox=-46.95,-23.35,-46.35,-23.85&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw new Error('geo');const j=await r.json();return j[0]||null}
+async function reverso(ll){const r=await fetch(NOM+`reverse?format=jsonv2&addressdetails=1&accept-language=pt-BR&lat=${ll[0]}&lon=${ll[1]}`);if(!r.ok)throw new Error('geo');return r.json()}
+async function localizar(id,endereco){const d=D.get(id);if(!d||!endereco)return;try{const g=await geocode(endereco);if(!g){toast('Não achei esse endereço. Tente com número e cidade.');return}const p={endereco,lat:+g.lat,lng:+g.lon};if(!d.bairro){const b=bairroDe(g.address);if(b)p.bairro=b}upd(id,p);toast('Endereço encontrado no mapa');render(true)}catch(e){toast('Não deu pra buscar o endereço agora')}}
 const ORIG={aut:{n:'Est. Autódromo',q:'Estação Autódromo CPTM, São Paulo',ll:[-23.7029,-46.6938]},par:{n:'Est. Parada Inglesa',q:'Estação Parada Inglesa Metrô, São Paulo',ll:[-23.4873,-46.6093]}};
 const km=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const r5=m=>Math.max(5,Math.round(m/5)*5);
@@ -124,7 +135,7 @@ const D=new Map(),M=new Map();let NT=[];let CFG={nomeA:'Pessoa 1',nomeB:'Pessoa 
 let loaded=false,offline=false;
 let ME=null;try{ME=localStorage.getItem('cdc-quem')}catch(e){}
 const nomeDe=q=>q==='a'?CFG.nomeA:CFG.nomeB;
-const UI={ex:{q:'',st:'todos',cat:'',sub:'',per:'',max:'',lim:60},sort:{cat:'',per:'',max:'',semRep:false,res:null},map:{f:'todos',cat:'',sel:null},mo:{cid:[],cat:''},retro:new Date().getFullYear()};
+const UI={ex:{q:'',st:'todos',cat:'',sub:'',per:'',max:'',lim:60},sort:{cat:'',per:'',max:'',semRep:false,res:null},map:{f:'todos',cat:'',reg:'',sel:null},mo:{cid:[],cat:''},retro:new Date().getFullYear()};
 try{Object.assign(UI.ex,JSON.parse(localStorage.getItem('cdc-ex')||'{}'),{lim:60})}catch(e){}
 
 const all=()=>[...D.values()];
@@ -213,6 +224,11 @@ V.date=id=>{const d=D.get(id);if(!d)return `${hd('Date não encontrado','','expl
  <div class="card stack" style="margin-top:12px"><div><div class="b sm">Fotos</div><div class="xs mut">Ficam guardadas neste lugar e aparecem na linha do tempo</div></div>
   <div class="grid3">${(d.fotos||[]).map(f=>`<div style="position:relative"><img src="${fotoUrl(f)}" alt="Foto do date" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block"><button data-act="rmfoto" data-v="${esc(f)}" aria-label="Remover foto" style="position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer">${ico('x',14,2)}</button></div>`).join('')}
   ${assets?`<label style="aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ac);font-size:12px;font-weight:600;cursor:pointer;text-align:center">${ico('cam',22)}Adicionar<input type="file" accept="image/*" multiple data-ch="foto" style="display:none"></label>`:`<p class="xs mut" style="grid-column:1/-1;margin:0">Fotos indisponíveis sem conexão.</p>`}</div></div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">Onde fica</span>
+  <div class="row"><input class="in" id="dEnd" value="${esc(d.endereco||'')}" placeholder="Rua e número, ex.: Av. Ibirapuera, 3000" style="flex:1"><button class="btn" style="min-width:48px;padding:0 14px" data-act="geobusca" aria-label="Buscar endereço">${ico('search',18)}</button></div>
+  <button class="btn ghost" style="min-height:42px;font-size:13px" data-act="geoaqui">${ico('pin',16)}Usar onde estamos agora</button>
+  ${llOf(d)?`<div id="dmap" style="height:190px;border-radius:14px;z-index:0"></div><p class="xs mut" style="margin:0">Arraste o pino se precisar ajustar o ponto exato.</p>`:`<p class="xs mut" style="margin:0">${d.bairro?'No mapa, aparece no meio do bairro '+esc(d.bairro)+' até ter o endereço.':'Com o endereço, o date aparece no ponto exato do mapa.'}</p>`}
+ </div>
  <div class="card stack" style="margin-top:12px"><span class="b sm">No calendário</span><label class="f" style="font-weight:500">${d.status==='feito'?'Dia em que foram':'Marcar para o dia'}<input class="in" type="date" value="${esc((d.status==='feito'?d.data:d.agenda)||'')}" data-ch="fld" data-k="${d.status==='feito'?'data':'agenda'}"></label>${d.agenda&&d.status!=='feito'?`<a href="#agenda" class="xs" data-act="calgo" data-v="${esc(d.agenda)}">Ver na agenda</a>`:''}</div>
  <div class="card stack" style="margin-top:12px"><span class="b sm">Como chegar</span>
   ${ll?`<div class="grid2">${['aut','par'].map(o=>{const e=est(o,ll);return `<div style="background:var(--soft);border-radius:14px;padding:12px"><div class="xs b">${ORIG[o].n}</div><div class="row sm" style="margin-top:6px">${ico('car',16)} ~${e.car} min</div><div class="row sm">${ico('train',16)} ~${e.pt} min</div><div class="xs mut">${e.km} km de rua</div></div>`}).join('')}</div><p class="xs mut" style="margin:0">Estimativa pela distância até o bairro. O tempo real, com trânsito, abre no Google Maps:</p>`:`<p class="xs mut" style="margin:0">Coloque o bairro (Editar) para ver a estimativa aqui. O tempo real abre no Google Maps:</p>`}
@@ -229,13 +245,14 @@ const form=(d={})=>{const c=d.cat||'gas';return `<div class="stack">
  <div class="b sm">Melhor de dia ou à noite?</div><div class="grid3">${['d','n','q'].map(p=>`<button type="button" class="chip ${(d.periodo||'q')===p?'on':''}" data-act="fper" data-v="${p}">${PER[p]}</button>`).join('')}</div>
  <div class="grid2"><label class="f">Bairro ou cidade<input class="in" id="fBairro" list="bairros" value="${esc(d.bairro||'')}" placeholder="Ex.: Pinheiros"></label><label class="f">Custo estimado (casal)<input class="in" id="fCusto" inputmode="decimal" value="${d.custoEst??''}" placeholder="R$"></label></div>
  <datalist id="bairros">${BNAME.map(b=>`<option value="${b.replace(/\b\w/g,m=>m.toUpperCase())}">`).join('')}</datalist>
+ <label class="f">Endereço exato (opcional)<input class="in" id="fEnd" value="${esc(d.endereco||'')}" placeholder="Ex.: Av. Ibirapuera, 3000"></label>
  <label class="f">Link (Instagram, site, Google Maps)<input class="in" id="fLink" inputmode="url" value="${esc(d.link||'')}" placeholder="https://"></label>
 </div>`};
 let FORM={cat:'gas',per:'q'};
 V.novo=()=>{FORM={cat:'gas',per:'q'};return `${hd('Novo date','Só o nome é obrigatório. O resto dá pra completar depois.')}${form()}<div class="grid2" style="margin-top:16px"><button class="btn ghost" data-act="salvar" data-v="quero">Quero ir</button><button class="btn" data-act="salvar" data-v="feito">Já fomos</button></div>`};
 
 function formData(){const nome=$('#fNome').value.trim();if(!nome){toast('Dê um nome pro date');$('#fNome').focus();return null}const cu=$('#fCusto').value.replace(/[^\d,.]/g,'').replace(',','.');const link=$('#fLink').value.trim();
- return {nome,cat:FORM.cat,sub:$('#fSub').value,periodo:FORM.per,bairro:$('#fBairro').value.trim(),custoEst:cu?+cu:null,link:/^https:\/\//.test(link)?link:''}}
+ return {nome,cat:FORM.cat,sub:$('#fSub').value,periodo:FORM.per,bairro:$('#fBairro').value.trim(),endereco:$('#fEnd').value.trim(),custoEst:cu?+cu:null,link:/^https:\/\//.test(link)?link:''}}
 
 /* agenda */
 const UIc={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
@@ -272,36 +289,55 @@ function notaForm(n={},dia=''){return `<h2 style="font-size:24px;margin-bottom:1
 function salvarNota(id,d){if(id){const i=NT.findIndex(x=>x.id===id);if(i>=0)NT[i]={...NT[i],...d};if(db)w('notas/'+id,()=>db.doc('notas/'+id).update(d))}else{id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);const full={...d,feito:false,autor:ME||'',criadoEm:new Date().toISOString()};NT.push({...full,id});if(db)w('notas/'+id,()=>db.doc('notas/'+id).set(full))}}
 
 /* mapa */
-let LM=null,LV=null,MAPG=new Map();
+let LM=null,LV=null,MM=null,MAPG=new Map(),MAPX=[];
 const mcol=v=>v==null?'#A8475E':v>=9?'#7A1F35':v>=8?'#A8475E':'#D98EA0';
-V.mapa=()=>{const m=UI.map;const g=new Map();
- for(const d of all()){if(!d.bairro)continue;if(m.cat&&d.cat!==m.cat)continue;const ll=geo(d.bairro);if(!ll)continue;const k=norm(d.bairro);if(!g.has(k))g.set(k,{k,nome:d.bairro,ll,f:[],q:[]});g.get(k)[d.status==='feito'?'f':'q'].push(d)}
- MAPG=new Map([...g].filter(([,b])=>m.f==='todos'||(m.f==='feito'?b.f.length:b.q.length)));
- const sem=all().filter(d=>d.bairro&&!geo(d.bairro)).length,semB=all().filter(d=>d.status==='feito'&&!d.bairro).length;
- return `${hd('Nosso mapa',`${new Set(feitos().filter(d=>d.bairro).map(d=>norm(d.bairro))).size} bairros explorados`)}
+const tiles=(map,el)=>{const th=document.documentElement.dataset.theme,dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);el.classList.toggle('dk',dark);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)};
+const pinHtml=(d,on)=>{const c=cat(d.cat),n=nota(d),f=d.status==='feito';return `<div class="pn ${f?'':'q'} ${on?'on':''}" data-k="${esc('d:'+d.id)}" style="--c:${c.c}">${ico(c.i,15,2.2)}${f&&n!=null?`<b style="background:${mcol(n)}">${nf(Math.round(n*10)/10)}</b>`:''}</div><div class="ml b">${esc(d.nome)}</div>`};
+function filtrados(){const m=UI.map;return all().filter(d=>(!m.cat||d.cat===m.cat)&&(!m.reg||regiao(d)===m.reg))}
+function kpis(){const F=filtrados(),f=F.filter(d=>d.status==='feito'),q=F.filter(d=>d.status!=='feito'&&(d.bairro||llOf(d)));
+ const ns=f.map(nota).filter(x=>x!=null),best=[...f].filter(d=>nota(d)!=null).sort((a,b)=>nota(b)-nota(a))[0];
+ const bc={};f.forEach(d=>{const b=d.bairro||(llOf(d)&&perto(llOf(d)))||'';if(b){const k=norm(b);bc[k]=bc[k]||{n:b,c:0,ns:[]};bc[k].c++;if(nota(d)!=null)bc[k].ns.push(nota(d))}});
+ const top=Object.values(bc).sort((a,b)=>b.c-a.c||avg(b.ns)-avg(a.ns)).slice(0,5),mx=Math.max(1,...top.map(x=>x.c));
+ const rc={};f.forEach(d=>{const r=regiao(d);if(r)rc[r]=(rc[r]||0)+1});const rmx=Math.max(1,...Object.values(rc));
+ const tot=f.reduce((s,d)=>s+(custo(d)||0),0);
+ const t=(v,l,c)=>`<div class="card" style="padding:12px"><div class="big" style="font-size:24px;${c?'color:'+c:''}">${v}</div><div class="xs mut">${l}</div></div>`;
+ return `<div class="sec">${UI.map.reg?'Indicadores · '+REGS[UI.map.reg]:'Indicadores do mapa'}</div>
+ <div class="grid3">${t(f.length,'dates feitos','var(--ok)')}${t(q.length,'quero ir com local')}${t(Object.keys(bc).length,'bairros explorados')}${t(ns.length?nf(Math.round(avg(ns)*10)/10):'—','nota média','var(--ac)')}${t(brl(tot),'gasto total')}${t(f.length?brl(Math.round(tot/f.length)):'—','média por date')}</div>
+ ${best?`<a class="it" href="#date-${esc(best.id)}" style="margin-top:10px">${dot(best.cat)}<div style="flex:1"><div class="xs b" style="color:var(--ac)">Mais bem avaliado${UI.map.reg?' na região':''}</div><div class="t">${esc(best.nome)}</div><div class="xs mut">${esc(best.bairro||'')}</div></div><span class="pill p-ok">${nf(nota(best))}</span></a>`:''}
+ ${top.length?`<div class="card stack" style="margin-top:10px"><span class="b sm">Bairros mais visitados</span>${top.map(x=>`<div><div class="row sm" style="justify-content:space-between"><span>${esc(x.n)}</span><span class="mut">${x.c} date${x.c>1?'s':''}${x.ns.length?' · nota '+nf(Math.round(avg(x.ns)*10)/10):''}</span></div><div style="height:8px;border-radius:4px;background:var(--soft)"><div style="height:100%;border-radius:4px;width:${x.c/mx*100}%;background:${mcol(avg(x.ns))}"></div></div></div>`).join('')}</div>`:''}
+ ${!UI.map.reg&&Object.keys(rc).length?`<div class="card stack" style="margin-top:10px"><span class="b sm">Dates feitos por região</span>${Object.keys(REGS).filter(r=>rc[r]).sort((a,b)=>rc[b]-rc[a]).map(r=>`<button data-act="mreg" data-v="${r}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink)"><div class="row sm" style="justify-content:space-between"><span>${REGS[r]}</span><span class="mut">${rc[r]}</span></div><div style="height:8px;border-radius:4px;background:var(--soft)"><div style="height:100%;border-radius:4px;width:${rc[r]/rmx*100}%;background:var(--ac)"></div></div></button>`).join('')}</div>`:''}`}
+V.mapa=()=>{const m=UI.map;const g=new Map();MAPX=[];
+ for(const d of filtrados()){if(m.f!=='todos'&&(m.f==='feito')!==(d.status==='feito'))continue;const ll=llOf(d);if(ll){MAPX.push(d);continue}
+  if(!d.bairro)continue;const bl=geo(d.bairro);if(!bl)continue;const k=norm(d.bairro);if(!g.has(k))g.set(k,{k,nome:d.bairro,ll:bl,f:[],q:[]});g.get(k)[d.status==='feito'?'f':'q'].push(d)}
+ MAPG=g;
+ const semB=all().filter(d=>d.status==='feito'&&!d.bairro&&!llOf(d)).length;
+ return `${hd('Nosso mapa',`${new Set(feitos().map(d=>d.bairro?norm(d.bairro):(llOf(d)&&perto(llOf(d)))).filter(Boolean)).size} bairros explorados`)}
  <div class="scroll">${[['todos','Tudo'],['feito','Já fomos'],['quero','Quero ir']].map(([k,l])=>`<button class="chip ${m.f===k?'on':''}" data-act="mf" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="scroll" style="margin-top:8px"><button class="chip ${!m.reg?'on':''}" data-act="mreg" data-v="">Toda a região</button>${Object.entries(REGS).map(([k,l])=>`<button class="chip ${m.reg===k?'on':''}" data-act="mreg" data-v="${k}">${ico('pin',14)}${l}</button>`).join('')}</div>
  <div class="scroll" style="margin-top:8px"><button class="chip ${!m.cat?'on':''}" data-act="mcat" data-v="">Todas as categorias</button>${CK.map(k=>`<button class="chip ${m.cat===k?'on':''}" data-act="mcat" data-v="${k}"><span class="ic" style="width:18px;height:18px;border-radius:50%;background:${CATS[k].c}">${ico(CATS[k].i,11,2.2)}</span>${CATS[k].n}</button>`).join('')}</div>
- <div id="map" role="region" aria-label="Mapa de São Paulo com os bairros dos dates"></div>
- <div class="row wrap xs mut" style="gap:10px 16px;margin-top:10px"><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#D98EA0"></i>nota até 7,9</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#A8475E"></i>8 a 8,9</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#7A1F35"></i>9 ou mais</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;border:2px dashed #A8475E"></i>quero ir</span><span class="row" style="gap:6px"><i style="width:11px;height:11px;border-radius:3px;background:#2E1F25"></i>estações</span><span>bolinha e brilho maiores = mais dates</span></div>
+ <div id="map" role="region" aria-label="Mapa com os dates"></div>
+ <div class="row wrap xs mut" style="gap:8px 14px;margin-top:10px"><span class="row" style="gap:6px"><i class="pn" style="--c:#A8475E;width:16px;height:16px;border-width:2px"></i>endereço exato</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:#A8475E"></i>bairro (sem endereço)</span><span class="row" style="gap:6px"><i style="width:12px;height:12px;border-radius:50%;border:2px dashed #A8475E"></i>quero ir</span><span class="row" style="gap:6px"><i style="width:11px;height:11px;border-radius:3px;background:#2E1F25"></i>estações</span></div>
  <div id="msel">${selPanel()}</div>
- ${semB?`<p class="xs mut">${semB} date${semB>1?'s':''} feito${semB>1?'s':''} ainda sem bairro: coloquem o bairro em Editar para ele aparecer aqui.</p>`:''}${sem?`<p class="xs mut">${sem} com bairro que o mapa ainda não conhece.</p>`:''}`};
-function selPanel(){const b=UI.map.sel&&MAPG.get(UI.map.sel);return b?`<div class="card stack" style="margin-top:12px"><h2 style="font-size:22px;font-weight:500">${esc(b.nome)}</h2>${[...b.f,...b.q].map(d=>item(d)).join('')}</div>`:`<p class="xs mut">Toquem numa bolinha para ver os dates do bairro.</p>`}
+ ${semB?`<p class="xs mut">${semB} date${semB>1?'s':''} feito${semB>1?'s':''} sem endereço nem bairro: abram o date e preencham "Onde fica".</p>`:''}
+ ${kpis()}`};
+function selPanel(){const s=UI.map.sel;if(s&&s.startsWith('d:')){const d=D.get(s.slice(2));return d?`<div class="card stack" style="margin-top:12px">${item(d)}${d.endereco?`<p class="xs mut" style="margin:0">${ico('pin',12)} ${esc(d.endereco)}</p>`:''}</div>`:''}
+ const b=s&&MAPG.get(s);return b?`<div class="card stack" style="margin-top:12px"><h2 style="font-size:22px;font-weight:500">${esc(b.nome)}</h2>${[...b.f,...b.q].map(d=>item(d)).join('')}</div>`:`<p class="xs mut">Toquem num ponto para ver o date ou o bairro.</p>`}
+function selec(k,ll){UI.map.sel=UI.map.sel===k?null:k;$('#msel').innerHTML=selPanel();document.querySelectorAll('#map [data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===UI.map.sel));if(UI.map.sel){if(LM.getZoom()<14)LM.setView(ll,15,{animate:true});else LM.panTo(ll,{animate:true})}}
 function drawMap(){const el=$('#map');if(!el)return;if(!window.L){el.innerHTML='<p class="empty">O mapa não carregou. Confira a internet.</p>';return}
  if(LM){LV={c:LM.getCenter(),z:LM.getZoom()};LM.remove();LM=null}
- const th=document.documentElement.dataset.theme,dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
- LM=L.map(el,{zoomControl:false,scrollWheelZoom:false,tap:true});
- el.classList.toggle('dk',dark);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
- L.control.zoom({position:'bottomright'}).addTo(LM);
+ LM=L.map(el,{zoomControl:false,scrollWheelZoom:false});tiles(LM,el);L.control.zoom({position:'bottomright'}).addTo(LM);
  const pts=[];
- for(const o of Object.values(ORIG)){pts.push(o.ll);L.marker(o.ll,{icon:L.divIcon({className:'mkw',html:`<div class="st"></div><div class="ml">${esc(o.n)}</div>`,iconSize:[14,14],iconAnchor:[7,7]}),keyboard:false}).addTo(LM)}
- const list=[...MAPG.values()].sort((a,b)=>(a.f.length+a.q.length)-(b.f.length+b.q.length));
- for(const b of list){pts.push(b.ll);const n=b.f.length,v=avg(b.f.map(nota).filter(z=>z!=null)),c=mcol(v),s=n?30+Math.min(22,(n-1)*6):28;
-  if(n)L.circle(b.ll,{radius:450+n*250,stroke:false,fillColor:c,fillOpacity:.22,interactive:false}).addTo(LM);
-  const mk=L.marker(b.ll,{icon:L.divIcon({className:'mkw',html:`<div class="mk ${n?'':'q'} ${UI.map.sel===b.k?'on':''}" data-k="${esc(b.k)}" style="width:${s}px;height:${s}px;${n?'background:'+c:''}">${n?(v!=null?nf(Math.round(v*10)/10):n):b.q.length}</div><div class="ml b">${esc(b.nome)}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]}),title:b.nome,riseOnHover:true}).addTo(LM);
-  mk.on('click',()=>{if(LM.getZoom()<13&&UI.map.sel!==b.k)LM.setView(b.ll,14,{animate:true});UI.map.sel=UI.map.sel===b.k?null:b.k;$('#msel').innerHTML=selPanel();document.querySelectorAll('#map .mk').forEach(x=>x.classList.toggle('on',x.dataset.k===UI.map.sel));if(UI.map.sel&&LM.getZoom()>=13)LM.panTo(b.ll,{animate:true})})}
- if(LV)LM.setView(LV.c,LV.z);else LM.fitBounds(L.latLngBounds(pts),{padding:[36,36],maxZoom:13});
- const lo=()=>el.classList.toggle('lo',LM.getZoom()<13);LM.on('zoomend',lo);lo();
- setTimeout(()=>LM&&LM.invalidateSize(),60)}
+ if(!UI.map.reg)for(const o of Object.values(ORIG)){pts.push(o.ll);L.marker(o.ll,{icon:L.divIcon({className:'mkw',html:`<div class="st"></div><div class="ml">${esc(o.n)}</div>`,iconSize:[14,14],iconAnchor:[7,7]}),keyboard:false}).addTo(LM)}
+ for(const b of [...MAPG.values()].sort((a,b)=>(a.f.length+a.q.length)-(b.f.length+b.q.length))){pts.push(b.ll);const n=b.f.length,v=avg(b.f.map(nota).filter(z=>z!=null)),c=mcol(v),s=n?30+Math.min(22,(n-1)*6):28;
+  if(n)L.circle(b.ll,{radius:450+n*250,stroke:false,fillColor:c,fillOpacity:.2,interactive:false}).addTo(LM);
+  L.marker(b.ll,{icon:L.divIcon({className:'mkw',html:`<div class="mk ${n?'':'q'} ${UI.map.sel===b.k?'on':''}" data-k="${esc(b.k)}" style="width:${s}px;height:${s}px;${n?'background:'+c:''}">${n?(v!=null?nf(Math.round(v*10)/10):n):b.q.length}</div><div class="ml b">${esc(b.nome)}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]}),title:b.nome}).addTo(LM).on('click',()=>selec(b.k,b.ll))}
+ for(const d of MAPX){const ll=llOf(d);pts.push(ll);if(d.status==='feito')L.circle(ll,{radius:160,stroke:false,fillColor:mcol(nota(d)),fillOpacity:.22,interactive:false}).addTo(LM);
+  L.marker(ll,{icon:L.divIcon({className:'mkw',html:pinHtml(d,UI.map.sel==='d:'+d.id),iconSize:[32,32],iconAnchor:[16,16]}),title:d.nome,riseOnHover:true,zIndexOffset:500}).addTo(LM).on('click',()=>selec('d:'+d.id,ll))}
+ if(LV)LM.setView(LV.c,LV.z);else if(pts.length)LM.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:15});else LM.setView([-23.56,-46.65],11);
+ const lo=()=>el.classList.toggle('lo',LM.getZoom()<13);LM.on('zoomend',lo);lo();setTimeout(()=>LM&&LM.invalidateSize(),60)}
+function drawMini(id){const el=$('#dmap'),d=D.get(id);if(!el||!d||!window.L||!llOf(d))return;MM=L.map(el,{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true});tiles(MM,el);MM.setView(llOf(d),16);
+ const mk=L.marker(llOf(d),{draggable:true,icon:L.divIcon({className:'mkw',html:pinHtml(d,true).replace('<div class="ml b">','<div class="ml" style="display:none">'),iconSize:[32,32],iconAnchor:[16,16]})}).addTo(MM);
+ mk.on('dragend',()=>{const p=mk.getLatLng();upd(id,{lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)});toast('Ponto ajustado')});setTimeout(()=>MM&&MM.invalidateSize(),60)}
 
 /* momento */
 V.momento=()=>{const m=UI.mo;const cids=[...new Set(EV.map(e=>e.cidade||'São Paulo'))];const ev=EV.filter(e=>(!m.cid.length||m.cid.includes(e.cidade||'São Paulo'))&&(!m.cat||e.cat===m.cat)).sort((a,b)=>(a.dataIni||'').localeCompare(b.dataIni||''));const fontes=[...new Set(EV.map(e=>e.fonte).filter(Boolean))];const atual=EV.map(e=>e.atualizadoEm).filter(Boolean).sort().pop();
@@ -428,12 +464,12 @@ function checarMatches(prev){if(!mReady){mReady=true;return}for(const [id,v] of 
 /* ---------- render ---------- */
 let pend=false;
 function render(force){const act=document.activeElement;if(!force&&(drag||(location.hash==='#novo'&&$('#fNome')))){pend=pend||drag;return}if(!force&&act&&$('#app').contains(act)&&/INPUT|TEXTAREA|SELECT/.test(act.tagName)&&act.type!=='range'){pend=true;return}pend=false;
- const h=location.hash.slice(1)||'inicio';nav(h);let html;if(LM&&h!=='mapa'){LM.remove();LM=null;LV=null}
+ const h=location.hash.slice(1)||'inicio';nav(h);let html;if(LM&&h!=='mapa'){LM.remove();LM=null;LV=null}if(MM){MM.remove();MM=null}
  if(!loaded&&!offline)html=`<p class="empty">Carregando os dates de vocês…</p>`;
  else if(h.startsWith('date-'))html=V.date(h.slice(5));
  else html=(V[h]||V.inicio)();
  if(offline&&!D.size)html=`<div class="card" style="margin-bottom:12px"><b>Não deu pra conectar ao banco de vocês.</b><p class="sm mut" style="margin:4px 0 0">Confira a internet. Se o site é novo, falta preencher o config.js com o endereço do Supabase.</p></div>`+html;
- $('#app').innerHTML=html;if(h==='explorar')lista();if(h==='match')bindSwipe();if(h==='mapa')drawMap()}
+ $('#app').innerHTML=html;if(h==='explorar')lista();if(h==='match')bindSwipe();if(h==='mapa')drawMap();if(h.startsWith('date-'))drawMini(h.slice(5))}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},50));
 let lastH=location.hash;window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='explorar'&&!lastH.startsWith('#date-'))UI.ex.lim=60;lastH=location.hash;render(true);window.scrollTo(0,0)});
 
@@ -450,14 +486,17 @@ const A={
  del:()=>{const id=curId();sheet(`<h2 style="font-size:22px">Apagar “${esc(D.get(id)?.nome)}”?</h2><p class="sm mut">Some da lista dos dois. Não dá pra desfazer.</p><div class="grid2"><button class="btn ghost" data-act="cls">Cancelar</button><button class="btn" data-act="delok">Apagar</button></div>`)},
  delok:()=>{const id=curId();apagar(id);closeSheet();location.hash='explorar';toast('Date apagado')},cls:closeSheet,
  edit:()=>{const d=D.get(curId());FORM={cat:d.cat,per:d.periodo||'q'};sheet(`<h2 style="font-size:24px;margin-bottom:14px">Editar date</h2>${form(d)}<div class="grid2" style="margin-top:16px"><button class="btn ghost" data-act="cls">Cancelar</button><button class="btn" data-act="editok">Salvar</button></div>`)},
- editok:()=>{const p=formData();if(!p)return;upd(curId(),p);closeSheet();render(true)},
+ editok:()=>{const p=formData();if(!p)return;const id=curId(),antes=D.get(id).endereco||'';upd(id,p);closeSheet();render(true);if(p.endereco&&p.endereco!==antes)localizar(id,p.endereco)},
  fcat:t=>{FORM.cat=t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t));$('#fSub').innerHTML=CATS[FORM.cat].s.map(s=>`<option>${esc(s)}</option>`).join('')},
  fper:t=>{FORM.per=t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t))},
- salvar:t=>{const p=formData();if(!p)return;const st=t.dataset.v;const id=criar({...p,status:st,origem:'novo',criadoEm:today(),...(st==='feito'?{data:today()}:{})});toast('Date adicionado');location.hash='date-'+id},
+ salvar:t=>{const p=formData();if(!p)return;const st=t.dataset.v;const id=criar({...p,status:st,origem:'novo',criadoEm:today(),...(st==='feito'?{data:today()}:{})});toast('Date adicionado');location.hash='date-'+id;if(p.endereco)localizar(id,p.endereco)},
  mf:t=>{UI.map.f=t.dataset.v;render()},mcat:t=>{UI.map.cat=t.dataset.v;UI.map.sel=null;render()},msel:t=>{UI.map.sel=UI.map.sel===t.dataset.v?null:t.dataset.v;render()},
  mocid:t=>{const c=t.dataset.v,a=UI.mo.cid;UI.mo.cid=a.includes(c)?a.filter(x=>x!==c):[...a,c];render()},mocat:t=>{UI.mo.cat=t.dataset.v;render()},
  evadd:t=>{const e=EV.find(x=>x.id===t.dataset.v);if(!e)return;const ex=all().find(d=>d.evento===e.id);if(ex){location.hash='date-'+ex.id;return}const id=criar({nome:e.nome,cat:e.cat,sub:e.sub||'',periodo:e.periodo||'q',bairro:e.bairro||'',custoEst:e.custoEst??null,link:e.link||'',status:'quero',origem:'evento',evento:e.id,quando:e.quando,criadoEm:today()});toast('Foi pra lista de vocês');render()},
  ry:t=>{UI.retro=+t.dataset.v;render()},
+ geobusca:()=>{const v=$('#dEnd').value.trim();if(!v){toast('Escreva o endereço');return}toast('Procurando…');localizar(curId(),v)},
+ geoaqui:()=>{const id=curId();if(!navigator.geolocation){toast('Este celular não deu acesso à localização');return}toast('Pegando a localização…');navigator.geolocation.getCurrentPosition(async pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];const p={lat:ll[0],lng:ll[1]};try{const r=await reverso(ll);const a=r.address||{};p.endereco=[a.road,a.house_number].filter(Boolean).join(', ')||r.display_name||'';if(!D.get(id).bairro){const b=bairroDe(a);if(b)p.bairro=b}}catch(e){}upd(id,p);render(true);toast('Local salvo')},()=>toast('Não deu pra pegar a localização. Libere o acesso no navegador.'),{enableHighAccuracy:true,timeout:15000})},
+ mreg:t=>{UI.map.reg=t.dataset.v;UI.map.sel=null;LV=null;render()},
  calmes:t=>{let m=UIc.m+ +t.dataset.v,y=UIc.y;if(m<0){m=11;y--}if(m>11){m=0;y++}UIc.m=m;UIc.y=y;render()},
  calsel:t=>{UIc.sel=t.dataset.v;render()},
  calgo:t=>{const d=pdate(t.dataset.v);UIc.y=d.getFullYear();UIc.m=d.getMonth();UIc.sel=t.dataset.v;location.hash='agenda'},
@@ -477,7 +516,7 @@ const A={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(e.target===$('#sheet'))return;const f=A[t.dataset.act];if(f){if(t.tagName!=='A'||t.dataset.act!=='gocat')e.preventDefault();f(t,e);if(t.dataset.act==='gocat')location.hash='explorar'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#toast').addEventListener('click',e=>{if(e.target.closest('button')&&undoFn){const f=undoFn;undoFn=null;$('#toast').classList.remove('on','act');f()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#mo').classList.remove('on')}if(location.hash==='#match'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight')swipe(true);if(e.key==='ArrowLeft')swipe(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dEnd'){e.preventDefault();A.geobusca()}if(e.key==='Escape'){closeSheet();$('#mo').classList.remove('on')}if(location.hash==='#match'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight')swipe(true);if(e.key==='ArrowLeft')swipe(false)}});
 let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){UI.ex.q=t.value;UI.ex.lim=60;clearTimeout(qt);qt=setTimeout(()=>{saveEx();lista()},120)}if(t.dataset.ch==='nota'){const l=t.closest('label').querySelector('b');if(l)l.textContent=nf(+t.value)}});
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.ch;if(!c)return;const id=curId();
  if(c==='xmax'){UI.ex.max=t.value;saveEx();lista()}
