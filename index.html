@@ -78,6 +78,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 <div id="mo" role="dialog" aria-modal="true" aria-label="Deu match"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
@@ -229,7 +230,7 @@ V.date=id=>{const d=D.get(id);if(!d)return `${hd('Date não encontrado','','expl
   <button class="btn ghost" style="min-height:42px;font-size:13px" data-act="geoaqui">${ico('pin',16)}Usar onde estamos agora</button>
   ${llOf(d)?`<div id="dmap" style="height:190px;border-radius:14px;z-index:0"></div><p class="xs mut" style="margin:0">Arraste o pino se precisar ajustar o ponto exato.</p>`:`<p class="xs mut" style="margin:0">${d.bairro?'No mapa, aparece no meio do bairro '+esc(d.bairro)+' até ter o endereço.':'Com o endereço, o date aparece no ponto exato do mapa.'}</p>`}
  </div>
- <div class="card stack" style="margin-top:12px"><span class="b sm">No calendário</span><label class="f" style="font-weight:500">${d.status==='feito'?'Dia em que foram':'Marcar para o dia'}<input class="in" type="date" value="${esc((d.status==='feito'?d.data:d.agenda)||'')}" data-ch="fld" data-k="${d.status==='feito'?'data':'agenda'}"></label>${d.agenda&&d.status!=='feito'?`<a href="#agenda" class="xs" data-act="calgo" data-v="${esc(d.agenda)}">Ver na agenda</a>`:''}</div>
+ <div class="card stack" style="margin-top:12px"><span class="b sm">No calendário</span><div class="grid2"><label class="f" style="font-weight:500">${d.status==='feito'?'Dia em que foram':'Marcar para o dia'}<input class="in" type="date" value="${esc((d.status==='feito'?d.data:d.agenda)||'')}" data-ch="fld" data-k="${d.status==='feito'?'data':'agenda'}"></label><label class="f" style="font-weight:500">Hora (opcional)<input class="in" type="time" value="${esc(d.hora||'')}" data-ch="fld" data-k="hora"></label></div>${d.agenda&&d.status!=='feito'?`<a href="#agenda" class="xs" data-act="calgo" data-v="${esc(d.agenda)}">Ver na agenda</a>`:''}</div>
  <div class="card stack" style="margin-top:12px"><span class="b sm">Como chegar</span>
   ${ll?`<div class="grid2">${['aut','par'].map(o=>{const e=est(o,ll);return `<div style="background:var(--soft);border-radius:14px;padding:12px"><div class="xs b">${ORIG[o].n}</div><div class="row sm" style="margin-top:6px">${ico('car',16)} ~${e.car} min</div><div class="row sm">${ico('train',16)} ~${e.pt} min</div><div class="xs mut">${e.km} km de rua</div></div>`}).join('')}</div><p class="xs mut" style="margin:0">Estimativa pela distância até o bairro. O tempo real, com trânsito, abre no Google Maps:</p>`:`<p class="xs mut" style="margin:0">Coloque o bairro (Editar) para ver a estimativa aqui. O tempo real abre no Google Maps:</p>`}
   <div class="grid2">${['aut','par'].flatMap(o=>[['driving','car','de carro'],['transit','train','de metrô']].map(([m,i,l])=>`<a class="btn ghost" style="font-size:13px;min-height:44px;padding:0 8px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ORIG[o].q)}&destination=${q}&travelmode=${m}">${ico(i,16)}${o==='aut'?'Autódromo':'P. Inglesa'} ${l}</a>`)).join('')}</div>
@@ -264,7 +265,7 @@ function itensDia(){const by={};const add=(k,x)=>{if(k)(by[k]=by[k]||[]).push(x)
 function proxAgenda(){const by=itensDia(),hj=today();const ks=Object.keys(by).filter(k=>k>=hj).sort().slice(0,6);const its=ks.flatMap(k=>by[k].filter(x=>x.t!=='feito'&&!(x.n&&x.n.feito)).map(x=>({k,x}))).slice(0,3);
  if(!its.length)return '';return `<a href="#agenda" class="card" style="display:block;margin-top:12px;text-decoration:none;color:var(--ink)"><div class="row" style="justify-content:space-between"><span class="xs b" style="color:var(--ac)">Próximos na agenda</span>${ico('next',18)}</div>${its.map(({k,x})=>`<div class="row sm" style="margin-top:8px"><span class="pill p-ac" style="min-width:64px;text-align:center">${pdate(k).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span><span>${esc(x.d?x.d.nome:x.n.titulo)}${x.n&&x.n.hora?' · '+esc(x.n.hora):''}</span></div>`).join('')}</a>`}
 const linhaIt=it=>it.d?`<a class="it" href="#date-${esc(it.d.id)}" style="padding:10px 12px">${dot(it.d.cat,34)}<div style="flex:1"><div class="t" style="font-size:14px">${esc(it.d.nome)}</div><div class="xs mut">${it.t==='feito'?'Date feito'+(nota(it.d)!=null?' · nota '+nf(nota(it.d)):''):'Date marcado'}</div></div></a>`
- :`<div class="it" style="padding:10px 12px;align-items:flex-start"><button class="back" style="width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);${it.n.feito?'background:var(--ok);color:#fff;border-color:var(--ok)':''}" data-act="ntok" data-v="${esc(it.n.id)}" aria-label="${it.n.feito?'Desmarcar':'Marcar como feito'}">${it.n.feito?ico('M5 12l5 5 9-10',16,2.4):''}</button><div style="flex:1;cursor:pointer" data-act="nted" data-v="${esc(it.n.id)}"><div class="t" style="font-size:14px;${it.n.feito?'text-decoration:line-through;opacity:.6':''}">${esc(it.n.titulo)}</div><div class="xs mut">${[it.n.hora,it.n.dia&&!UIc.inDay?fdate(it.n.dia):'',it.n.autor?'por '+nomeDe(it.n.autor):''].filter(Boolean).map(esc).join(' · ')}</div>${it.n.texto?`<div class="sm mut" style="margin-top:4px;white-space:pre-wrap">${esc(it.n.texto)}</div>`:''}</div></div>`;
+ :`<div class="it" style="padding:10px 12px;align-items:flex-start"><button class="back" style="width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);${it.n.feito?'background:var(--ok);color:#fff;border-color:var(--ok)':''}" data-act="ntok" data-v="${esc(it.n.id)}" aria-label="${it.n.feito?'Desmarcar':'Marcar como feito'}">${it.n.feito?ico('M5 12l5 5 9-10',16,2.4):''}</button><div style="flex:1;cursor:pointer" data-act="nted" data-v="${esc(it.n.id)}"><div class="t" style="font-size:14px;${it.n.feito?'text-decoration:line-through;opacity:.6':''}">${esc(it.n.titulo)}</div><div class="xs mut">${[it.n.hora,it.n.dia&&!UIc.inDay?fdate(it.n.dia):'',it.n.autor?'por '+nomeDe(it.n.autor):(it.n.origem==='google'?'via Google Agenda':'')].filter(Boolean).map(esc).join(' · ')}</div>${it.n.texto?`<div class="sm mut" style="margin-top:4px;white-space:pre-wrap">${esc(it.n.texto)}</div>`:''}</div></div>`;
 V.agenda=()=>{const {y,m,sel}=UIc;const by=itensDia();const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),hj=today();
  const cells=[];for(let i=0;i<first;i++)cells.push('<div></div>');
  for(let d=1;d<=dim;d++){const k=ymd(y,m,d),its=by[k]||[];const dots=[...new Set(its.map(x=>x.t==='nota'?'var(--mut)':x.t==='feito'?'var(--ok)':cat(x.d.cat).c))].slice(0,3);
@@ -272,6 +273,7 @@ V.agenda=()=>{const {y,m,sel}=UIc;const by=itensDia();const first=new Date(y,m,1
  const dia=by[sel]||[];UIc.inDay=true;const diaHtml=dia.map(linhaIt).join('');UIc.inDay=false;
  const soltas=NT.filter(n=>!n.dia).sort((a,b)=>(a.feito-b.feito)||(b.criadoEm||'').localeCompare(a.criadoEm||''));
  return `${hd('Agenda e notas','Dates marcados, lembretes e o bloco de notas de vocês','nos')}
+ ${gCard()}
  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="back" style="background:var(--soft)" data-act="calmes" data-v="-1" aria-label="Mês anterior">${ico('back')}</button><h2 style="font-size:20px;font-weight:500">${(s=>s[0].toUpperCase()+s.slice(1))(new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long'}))} ${y}</h2><button class="back" style="background:var(--soft)" data-act="calmes" data-v="1" aria-label="Próximo mês">${ico('next')}</button></div>
  <div class="grid7" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center">${['D','S','T','Q','Q','S','S'].map(x=>`<div class="xs mut b" style="padding:4px 0">${x}</div>`).join('')}${cells.join('')}</div>
  <div class="row wrap xs mut" style="gap:12px;margin-top:8px"><span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></i>date feito</span><span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:50%;background:var(--ac)"></i>date marcado (cor da categoria)</span><span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:50%;background:var(--mut)"></i>nota</span></div></div>
@@ -497,6 +499,10 @@ const A={
  geobusca:()=>{const v=$('#dEnd').value.trim();if(!v){toast('Escreva o endereço');return}toast('Procurando…');localizar(curId(),v)},
  geoaqui:()=>{const id=curId();if(!navigator.geolocation){toast('Este celular não deu acesso à localização');return}toast('Pegando a localização…');navigator.geolocation.getCurrentPosition(async pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];const p={lat:ll[0],lng:ll[1]};try{const r=await reverso(ll);const a=r.address||{};p.endereco=[a.road,a.house_number].filter(Boolean).join(', ')||r.display_name||'';if(!D.get(id).bairro){const b=bairroDe(a);if(b)p.bairro=b}}catch(e){}upd(id,p);render(true);toast('Local salvo')},()=>toast('Não deu pra pegar a localização. Libere o acesso no navegador.'),{enableHighAccuracy:true,timeout:15000})},
  mreg:t=>{UI.map.reg=t.dataset.v;UI.map.sel=null;LV=null;render()},
+ gcon:()=>gConectar(),
+ gpick:t=>{setCfg({gcalId:t.dataset.v,gcalNome:t.dataset.n});G.cals=null;render(true);setTimeout(gSync,300)},
+ gtrocar:()=>{G.cals=[];render(true);gCals()},
+ gsync:()=>{gSync();render(true)},
  calmes:t=>{let m=UIc.m+ +t.dataset.v,y=UIc.y;if(m<0){m=11;y--}if(m>11){m=0;y++}UIc.m=m;UIc.y=y;render()},
  calsel:t=>{UIc.sel=t.dataset.v;render()},
  calgo:t=>{const d=pdate(t.dataset.v);UIc.y=d.getFullYear();UIc.m=d.getMonth();UIc.sel=t.dataset.v;location.hash='agenda'},
@@ -530,6 +536,69 @@ document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.ch;if(
  if(c==='foto'&&assets){const fs=[...t.files];if(!fs.length)return;toast('Enviando '+fs.length+' foto(s)…');const ids=[];for(const f of fs){try{const r=await assets.upload(f);ids.push(r.id)}catch(err){toast(err&&err.message?err.message:'Não deu pra enviar a foto')}}if(ids.length){upd(id,{fotos:[...(D.get(id).fotos||[]),...ids]});render(true);toast('Foto salva')}}
 });
 
+/* ---------- Google Agenda (sincronização nos dois sentidos) ---------- */
+const G={tok:null,exp:0,client:null,busy:false,last:null,err:'',cals:null};
+try{const t=JSON.parse(sessionStorage.getItem('cdc-gtok')||'null');if(t&&t.exp>Date.now()+60000){G.tok=t.tok;G.exp=t.exp}}catch(e){}
+const GSC='https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+const gOk=()=>!!G.tok&&G.exp>Date.now()+30000;
+function gConectar(){const cid=(window.CDC_CONFIG||{}).googleClientId;if(!cid){toast('Falta o Client ID do Google no config.js');return}
+ if(!window.google||!google.accounts||!google.accounts.oauth2){toast('O login do Google ainda está carregando. Tente de novo.');return}
+ if(!G.client)G.client=google.accounts.oauth2.initTokenClient({client_id:cid,scope:GSC,callback:r=>{if(r.error){toast('O Google não autorizou');return}G.tok=r.access_token;G.exp=Date.now()+(+r.expires_in-60)*1000;G.err='';try{sessionStorage.setItem('cdc-gtok',JSON.stringify({tok:G.tok,exp:G.exp}))}catch(e){}if(!CFG.gcalId)gCals();else gSync();render(true)}});
+ G.client.requestAccessToken({prompt:''})}
+async function gApi(p,o={}){const r=await fetch('https://www.googleapis.com/calendar/v3/'+p,{...o,headers:{Authorization:'Bearer '+G.tok,'Content-Type':'application/json'}});
+ if(r.status===401){G.tok=null;try{sessionStorage.removeItem('cdc-gtok')}catch(e){}const e=new Error('auth');throw e}if(r.status===204||r.status===410)return null;const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('erro '+r.status));e.status=r.status;throw e}return j}
+async function gCals(){try{const j=await gApi('users/me/calendarList?minAccessRole=writer');G.cals=(j.items||[]).map(c=>({id:c.id,nome:c.summaryOverride||c.summary,cor:c.backgroundColor}));render(true)}catch(e){G.err=e.message==='auth'?'A conexão com o Google expirou.':e.message;render(true)}}
+const addDias=(s_,k)=>{const d=pdate(s_);d.setDate(d.getDate()+k);return ymd(d.getFullYear(),d.getMonth(),d.getDate())};
+function gItens(){const out=new Map();const base=location.origin+location.pathname;
+ for(const d of all()){const dia=d.status==='feito'?d.data:d.agenda;if(!dia)continue;const n=nota(d);
+  out.set('dates/'+d.id,{path:'dates/'+d.id,ref:d,dia,hora:d.hora||'',dur:120,title:(d.status==='feito'?'Date feito · ':'Date · ')+d.nome,
+   desc:[d.sub||cat(d.cat).n,d.status==='feito'&&n!=null?'Nota: '+nf(n):'',(custo(d)!=null?brl(custo(d))+' por casal':''),d.obs||'',base+'#date-'+d.id].filter(Boolean).join('\n'),loc:d.endereco?d.endereco+(d.bairro?', '+d.bairro:''):(d.bairro?d.bairro+', São Paulo':'')})}
+ for(const n of NT){if(!n.dia)continue;out.set('notas/'+n.id,{path:'notas/'+n.id,ref:n,dia:n.dia,hora:n.hora||'',dur:60,title:(n.feito?'✓ ':'')+n.titulo,desc:n.texto||'',loc:''})}
+ return out}
+const gHash=it=>JSON.stringify([it.title,it.desc,it.loc,it.dia,it.hora]);
+function gBody(it){const b={summary:it.title,description:it.desc,extendedProperties:{shared:{cdc:it.path}}};if(it.loc)b.location=it.loc;
+ if(it.hora){const [h,m]=it.hora.split(':').map(Number);const t=h*60+m+it.dur,dd=Math.floor(t/1440),eh=Math.floor((t%1440)/60),em=t%60;
+  b.start={dateTime:`${it.dia}T${it.hora}:00`,timeZone:'America/Sao_Paulo'};b.end={dateTime:`${addDias(it.dia,dd)}T${String(eh).padStart(2,'0')}:${String(em).padStart(2,'0')}:00`,timeZone:'America/Sao_Paulo'}}
+ else{b.start={date:it.dia};b.end={date:addDias(it.dia,1)}}return b}
+const evDia=ev=>ev.start&&(ev.start.date||(ev.start.dateTime||'').slice(0,10));
+const evHora=ev=>ev.start&&ev.start.dateTime?ev.start.dateTime.slice(11,16):'';
+function setG(path,patch){const [c,id]=path.split('/');if(c==='dates')upd(id,patch);else salvarNota(id,patch)}
+async function gSync(){if(!gOk()||!CFG.gcalId||G.busy||!loaded)return;G.busy=true;G.err='';const cal=encodeURIComponent(CFG.gcalId);
+ try{let evs=[],pt='';const tmin=new Date(Date.now()-400*864e5).toISOString(),tmax=new Date(Date.now()+730*864e5).toISOString();
+  do{const j=await gApi(`calendars/${cal}/events?singleEvents=true&showDeleted=true&maxResults=2500&timeMin=${encodeURIComponent(tmin)}&timeMax=${encodeURIComponent(tmax)}${pt?'&pageToken='+encodeURIComponent(pt):''}`);evs=evs.concat(j.items||[]);pt=j.nextPageToken||''}while(pt);
+  const byId=new Map(evs.map(e=>[e.id,e])),cdc=e=>e.extendedProperties&&e.extendedProperties.shared&&e.extendedProperties.shared.cdc;
+  const byCdc=new Map(evs.filter(e=>e.status!=='cancelled'&&cdc(e)).map(e=>[cdc(e),e]));
+  const its=gItens(),usados=new Set();
+  for(const it of its.values()){const r=it.ref,h=gHash(it);let ev=r.gEvt&&byId.get(r.gEvt);
+   if(!ev||ev.status==='cancelled'){const outro=byCdc.get(it.path);if(outro)ev=outro}
+   if(ev&&ev.status!=='cancelled'){usados.add(ev.id);
+    if(r.gHash!==h||r.gEvt!==ev.id){const e2=await gApi(`calendars/${cal}/events/${encodeURIComponent(ev.id)}`,{method:'PATCH',body:JSON.stringify(gBody(it))});setG(it.path,{gEvt:e2.id,gHash:h,gUpd:e2.updated})}
+    else if(r.gUpd&&ev.updated>r.gUpd){const dia=evDia(ev),hora=evHora(ev),[c,id]=it.path.split('/');
+     if(c==='dates'){const p={hora,gUpd:ev.updated,gHash:''};p[r.status==='feito'?'data':'agenda']=dia;upd(id,p)}
+     else salvarNota(id,{titulo:(ev.summary||'').replace(/^✓ /,'')||r.titulo,texto:ev.description||'',dia,hora,gUpd:ev.updated,gHash:''})}}
+   else if(ev&&ev.status==='cancelled'&&r.gHash===h){const [c,id]=it.path.split('/');
+    if(c==='notas'){NT=NT.filter(x=>x.id!==id);if(db)w('notas/'+id,()=>db.doc('notas/'+id).delete())}
+    else if(r.status!=='feito')upd(id,{agenda:'',hora:'',gEvt:'',gHash:'',gUpd:''});
+    else{const e2=await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(gBody(it))});usados.add(e2.id);setG(it.path,{gEvt:e2.id,gHash:h,gUpd:e2.updated})}}
+   else{const e2=await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(gBody(it))});usados.add(e2.id);setG(it.path,{gEvt:e2.id,gHash:h,gUpd:e2.updated})}}
+  for(const ev of evs){if(ev.status==='cancelled'||usados.has(ev.id)||ev.recurringEventId)continue;const p=cdc(ev);
+   if(p){if(!its.has(p))await gApi(`calendars/${cal}/events/${encodeURIComponent(ev.id)}`,{method:'DELETE'}).catch(()=>{});continue}
+   const dia=evDia(ev);if(!dia)continue;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);const path='notas/'+id;
+   const e2=await gApi(`calendars/${cal}/events/${encodeURIComponent(ev.id)}`,{method:'PATCH',body:JSON.stringify({extendedProperties:{shared:{cdc:path}}})});
+   const n={titulo:ev.summary||'(sem título)',texto:ev.description||'',dia,hora:evHora(ev),feito:false,autor:'',origem:'google',criadoEm:new Date().toISOString(),gEvt:ev.id,gUpd:e2.updated};
+   n.gHash=gHash({title:n.titulo,desc:n.texto,loc:'',dia:n.dia,hora:n.hora});NT.push({...n,id});if(db)w(path,()=>db.doc(path).set(n))}
+  G.last=new Date()}
+ catch(e){G.err=e.message==='auth'?'A conexão com o Google expirou. Toque em Conectar.':'Não deu pra sincronizar: '+e.message}
+ G.busy=false;if(location.hash==='#agenda')render()}
+let gT;const gLater=()=>{if(!gOk()||!CFG.gcalId)return;clearTimeout(gT);gT=setTimeout(gSync,4000)};
+setInterval(()=>{if(document.visibilityState==='visible')gSync()},120000);
+function gCard(){const cid=(window.CDC_CONFIG||{}).googleClientId;
+ const head=`<div class="row" style="gap:10px;margin-bottom:8px">${ico('cal',20)}<b>Google Agenda</b>${gOk()&&CFG.gcalId?`<span class="pill p-ok" style="margin-left:auto">ligado</span>`:''}</div>`;
+ if(!cid)return `<div class="card" style="margin-bottom:12px">${head}<p class="sm mut" style="margin:0">Falta configurar o Client ID do Google no config.js.</p></div>`;
+ if(!gOk())return `<div class="card stack" style="margin-bottom:12px">${head.replace('margin-bottom:8px','')}<p class="sm mut" style="margin:0">${CFG.gcalId?'Sincroniza com “'+esc(CFG.gcalNome||'agenda do casal')+'”. Conecte para atualizar.':'Conecte e escolha a agenda do casal no Google.'}</p>${G.err?`<p class="xs" style="color:var(--ac);margin:0">${esc(G.err)}</p>`:''}<button class="btn" data-act="gcon">Conectar com o Google</button></div>`;
+ if(!CFG.gcalId||G.cals)return `<div class="card stack" style="margin-bottom:12px">${head.replace('margin-bottom:8px','')}<span class="sm">Qual agenda é a do casal?</span>${G.cals?G.cals.map(c=>`<button class="btn ghost" style="justify-content:flex-start" data-act="gpick" data-v="${esc(c.id)}" data-n="${esc(c.nome)}"><i style="width:12px;height:12px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(c.cor||'')?c.cor:'#999'}"></i>${esc(c.nome)}</button>`).join(''):'<p class="xs mut" style="margin:0">Carregando suas agendas…</p>'}<p class="xs mut" style="margin:0">Aparecem só as agendas em que você pode editar.</p></div>`;
+ return `<div class="card stack" style="margin-bottom:12px">${head.replace('margin-bottom:8px','')}<span class="sm">Sincronizando com <b>${esc(CFG.gcalNome||'agenda do casal')}</b>${G.busy?' · sincronizando…':G.last?' · última vez às '+G.last.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</span>${G.err?`<p class="xs" style="color:var(--ac);margin:0">${esc(G.err)}</p>`:''}<div class="grid2"><button class="btn ghost" data-act="gsync">Sincronizar agora</button><button class="btn ghost" data-act="gtrocar">Trocar agenda</button></div></div>`}
+
 /* ---------- conexão (Supabase) ---------- */
 let sb=null;const C=window.CDC_CONFIG||{};
 try{if(C.supabaseUrl&&C.supabaseKey&&window.supabase)sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey)}catch(e){sb=null}
@@ -557,12 +626,12 @@ const timer=setTimeout(()=>{if(!loaded){offline=true;render(true)}},10000);
  if(!sb){clearTimeout(timer);offline=true;render(true);return}
  db=makeDb();
  assets={upload:async f=>{const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;const {error}=await sb.storage.from('fotos').upload(path,f,{contentType:f.type||'image/jpeg'});if(error)throw error;return {id:path}}};
- db.collection('dates').onSnapshot(s=>{D.clear();s.docs.forEach(x=>D.set(x.id,{...x.data(),id:x.id}));loaded=true;offline=false;clearTimeout(timer);render()});
+ db.collection('dates').onSnapshot(s=>{D.clear();s.docs.forEach(x=>D.set(x.id,{...x.data(),id:x.id}));loaded=true;offline=false;clearTimeout(timer);render();gLater()});
  db.collection('match').onSnapshot(s=>{const prev=new Map(M);M.clear();s.docs.forEach(x=>M.set(x.id,{...x.data()}));checarMatches(prev);if(location.hash!=='#match')render()});
  db.collection('eventos').onSnapshot(s=>{EV=s.docs.map(x=>({...x.data(),id:x.id}));render()});
  db.doc('config/casal').onSnapshot(s=>{if(s.exists)CFG={...CFG,...s.data()};render()});
  db.doc('config/surpresa').onSnapshot(s=>{SUR=s.exists?{...s.data()}:{};render()});
- db.collection('notas').onSnapshot(s=>{NT=s.docs.map(x=>({...x.data(),id:x.id}));render()});
+ db.collection('notas').onSnapshot(s=>{NT=s.docs.map(x=>({...x.data(),id:x.id}));render();gLater()});
 })();
 }
 </script>
